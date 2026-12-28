@@ -383,7 +383,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="2.8";
+const VERSION="2.9";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -531,16 +531,26 @@ PICS.push({
  hammer:[["M45 34H55V97H45Z","brown",1],["M18 13H66V37H18Z","grey"],["M66 13C84 13 92 22 96 36C84 30 76 33 66 37Z","grey"]]
 });
 delete PICS[8].rocketship;
+[{pear:[["M50 26C40 26 38 38 36 46C32 56 18 62 18 76C18 90 34 96 50 96C66 96 82 90 82 76C82 62 68 56 64 46C62 38 60 26 50 26Z","green",1],["M50 26C50 18 53 12 57 7"],["M54 20C61 8 75 9 80 14C74 25 62 26 54 20Z","green"],["M29 78C29 70 34 66 39 62"]],
+ bee:[[C(38,27,14,18)+C(63,27,14,18),"light"],["M85 55L98 60L85 66Z","ink"],["M24 41L14 26M33 37L27 21"],[C(50,60,37,26),"yellow",1],["M44 35C40 50 40 70 44 85L54 86C50 70 50 50 54 34ZM65 37C62 50 62 70 65 83L74 79C72 66 72 54 74 41Z","ink"],eyes(26,26,54)]},
+{koala:[[C(18,34,16)+C(82,34,16),"grey"],[C(18,34,8)+C(82,34,8),"pink"],[C(50,56,36,34),"grey",1],eyes(33,67,50),[C(50,60,8,12),"ink"],["M41 79C45 84 55 84 59 79"]],
+ fox:[["M18 46L13 7L45 28ZM82 46L87 7L55 28Z","orange"],["M13 44C20 25 80 25 87 44C89 62 62 85 50 93C38 85 11 62 13 44Z","orange",1],["M13 49C27 52 41 63 50 93C35 83 13 66 13 49ZM87 49C73 52 59 63 50 93C65 83 87 66 87 49Z","white"],eyes(36,64,49),[C(50,89,6,5),"ink"]]},{},
+{dolphin:[["M74 58L97 42L91 59L98 78Z","blue"],["M43 36L58 12L65 42Z","blue"],["M2 56C10 53 14 50 18 44C34 27 66 33 83 58C62 77 34 77 18 67C12 65 6 62 2 56Z","blue",1],["M19 66C36 57 56 59 71 67C54 77 34 77 19 66Z","white"],eyes(25,25,50,3)],
+ hedgehog:[["M40 78V90H48M66 78V90H74"],["M30 80L17 67L26 58L15 48L28 44L23 31L36 32L37 17L48 26L56 13L62 26L74 19L76 34L89 33L84 46L97 52L86 61L95 74L80 80Z","brown",1],["M32 80C18 83 8 80 3 72C10 66 18 53 31 51C40 58 40 73 32 80Z","yellow"],[C(5,71,4),"ink"],eyes(21,21,64,3)]},
+{windmill:[["M37 44H63L71 95H29Z","white",1],["M35 46C35 29 65 29 65 46Z","red"],["M43 95V77H57V95Z","brown"],["M50 40L79 4L90 13ZM50 40L90 67L79 77ZM50 40L21 77L10 67ZM50 40L10 13L21 4Z","light"],[C(50,40,4),"yellow"]]},{},
+{campervan:[["M5 74V34C5 26 11 21 20 21H72C82 21 95 44 95 56V74Z","green",1],["M14 30H34V46H14ZM41 30H61V46H41ZM68 30H76L87 46H68Z","light"],["M5 55H95"],[C(26,75,11)+C(75,75,11),"ink"]]},
+{kettle:[["M27 36C24 3 76 3 73 36"],["M74 54L95 35L99 44L79 76Z","grey"],["M24 41H76L84 91H16Z","red",1],["M29 41C32 28 68 28 71 41Z","grey"],[C(50,28,4),"ink"]],
+ pineapple:[["M50 40L30 28L42 28L33 9L47 22L50 2L53 22L67 9L58 28L70 28Z","green"],[C(50,66,25,31),"yellow",1],["M30 50L66 92M41 39L74 80M70 50L34 92M59 39L26 80"]]}].forEach((g,i)=>Object.assign(PICS[i],g));
 // Pairs that are easy to pass off as each other
-const TWINS=[["apple","tomato"],["pumpkin","tomato"],["house","barn"],["cat","lion"],["bear","panda"],["bear","lion"],["mouse","pig"],["rabbit","mouse"],["frog","panda"],["tree","broccoli"],["tree","palm tree"],["mushroom","umbrella"],["lollipop","balloon"],["ice cream","mushroom"],["fish","shark"],["whale","shark"],["bird","duck"],["submarine","whale"],["boat","canoe"],["bus","lorry"],["bus","train"],["car","tractor"],["helicopter","submarine"],["mug","teapot"],["mug","bucket"],["cake","burger"],["candle","bottle"],["sun","flower"],["sun","star"],["spider","crab"],["spider","octopus"],["wheel","doughnut"],["clock","football"],["clock","wheel"],["rocket","lighthouse"],["tent","igloo"],["ladybird","turtle"],["castle","barn"],["banana","moon"],["banana","canoe"],["croissant","moon"],["spoon","paintbrush"],["spoon","guitar"],["hammer","paintbrush"],["turtle","snail"],["vase","cactus"],["present","treasure chest"],["snowman","penguin"],["snowflake","star"]];
+const TWINS=[["apple","tomato"],["pumpkin","tomato"],["house","barn"],["cat","lion"],["bear","panda"],["bear","lion"],["mouse","pig"],["rabbit","mouse"],["frog","panda"],["tree","broccoli"],["tree","palm tree"],["mushroom","umbrella"],["lollipop","balloon"],["ice cream","mushroom"],["fish","shark"],["whale","shark"],["bird","duck"],["submarine","whale"],["boat","canoe"],["bus","lorry"],["bus","train"],["car","tractor"],["helicopter","submarine"],["mug","teapot"],["mug","bucket"],["cake","burger"],["candle","bottle"],["sun","flower"],["sun","star"],["spider","crab"],["spider","octopus"],["wheel","doughnut"],["clock","football"],["clock","wheel"],["rocket","lighthouse"],["tent","igloo"],["ladybird","turtle"],["castle","barn"],["banana","moon"],["banana","canoe"],["croissant","moon"],["spoon","paintbrush"],["spoon","guitar"],["hammer","paintbrush"],["turtle","snail"],["vase","cactus"],["present","treasure chest"],["snowman","penguin"],["snowflake","star"],["pear","apple"],["pear","tomato"],["bee","ladybird"],["koala","mouse"],["koala","bear"],["fox","cat"],["fox","lion"],["dolphin","shark"],["dolphin","whale"],["hedgehog","turtle"],["windmill","lighthouse"],["campervan","bus"],["campervan","lorry"],["kettle","teapot"],["pineapple","cactus"],["pineapple","vase"]];
 const twinsOf=n=>TWINS.filter(p=>p.includes(n)).map(p=>p[0]===n?p[1]:p[0]);
 const WORDS={
- "Animals":["elephant","penguin","giraffe","octopus","crocodile","snail","butterfly","hedgehog","kiwi","shark","horse","owl","turtle","kangaroo","peacock","sheep"],
- "Food":["pizza","banana","burger","pineapple","sushi","pancakes","fried egg","watermelon","popcorn","spaghetti","doughnut","carrot","cheese","taco","pavlova","sandwich"],
- "Around the house":["toothbrush","sofa","fridge","lamp","bathtub","stairs","key","vacuum cleaner","mirror","kettle","pillow","television","scissors","window","broom","toilet"],
- "Outdoors":["volcano","rainbow","waterfall","campfire","beach","swing","bridge","lighthouse","snowman","cave","pond","fence","lightning","island","trampoline","scarecrow"],
- "Getting around":["bicycle","helicopter","tractor","hot air balloon","skateboard","ferry","fire engine","canoe","aeroplane","motorbike","digger","scooter","cable car","sled","horse and cart","ambulance"],
- "Make-believe":["dragon","mermaid","robot","wizard","unicorn","ghost","pirate","alien","giant","fairy","treasure map","monster","crown","magic wand","superhero","haunted house"]
+ "Animals":["elephant","penguin","giraffe","octopus","crocodile","snail","butterfly","hedgehog","kiwi","shark","horse","owl","turtle","kangaroo","peacock","sheep","zebra","jellyfish","flamingo","sloth","seal","chicken","bat","pukeko"],
+ "Food":["pizza","banana","burger","pineapple","sushi","pancakes","fried egg","watermelon","popcorn","spaghetti","doughnut","carrot","cheese","taco","pavlova","sandwich","hot dog","strawberry","corn on the cob","pie","ice block","avocado","pretzel","fish and chips"],
+ "Around the house":["toothbrush","sofa","fridge","lamp","bathtub","stairs","key","vacuum cleaner","mirror","kettle","pillow","television","scissors","window","broom","toilet","washing machine","clothes hanger","bed","toaster","umbrella stand","doorbell","ladder","bookshelf"],
+ "Outdoors":["volcano","rainbow","waterfall","campfire","beach","swing","bridge","lighthouse","snowman","cave","pond","fence","lightning","island","trampoline","scarecrow","tent","picnic","letterbox","clothesline","beehive","wheelie bin","sandcastle","fountain"],
+ "Getting around":["bicycle","helicopter","tractor","hot air balloon","skateboard","ferry","fire engine","canoe","aeroplane","motorbike","digger","scooter","cable car","sled","horse and cart","ambulance","submarine","tram","rollerblades","jet ski","rubbish truck","gondola","wheelbarrow","parachute"],
+ "Make-believe":["dragon","mermaid","robot","wizard","unicorn","ghost","pirate","alien","giant","fairy","treasure map","monster","crown","magic wand","superhero","haunted house","genie","yeti","time machine","werewolf","flying carpet","troll","crystal ball","sea monster"]
 };
 const W=800,H=960;
 const mk=(w=W,h=H)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
@@ -606,7 +616,7 @@ const CAST=[["Tube","Beret","None",0],["Pot","None","Moustache",2],["Pencil","No
 let own=store.get("words",[]),people=store.get("people",[]), opts=Object.assign({on:[],rounds:3,time:60,level:"medium",memory:false,print:"faint",vote:"quick",cat:"Mixed",imps:1,clue:true},store.get("opts",{}));
 let G=null, setupMode="fake", draft=null, timer=null, votes=new Set();
 {const b=store.get("board",{});people.forEach(p=>p.wins??=Object.values(b).reduce((t,w)=>t+(w[p.id]?w[p.id].wins:0),0));people.forEach(p=>loadFace(p.photo))}
-const OURS="Our words",wordsIn=c=>c===OURS?own:WORDS[c],least=m=>m==="imp"?3:2,aided=p=>p.help==="On",inc=(p,k,n=1)=>{p.st=p.st||{};p.st[k]=(p.st[k]||0)+n};
+const SILLY=["a cat on a skateboard","a snowman at the beach","a shark in a bathtub","an elephant on a trampoline","a penguin eating pizza","a dinosaur brushing its teeth","a robot walking a dog","an octopus playing guitar","a cow on the moon","a giraffe in a tiny car"],OURS="Our words",wordsIn=c=>c===OURS?own:WORDS[c],least=m=>m==="imp"?3:2,aided=p=>p.help==="On",inc=(p,k,n=1)=>{p.st=p.st||{};p.st[k]=(p.st[k]||0)+n};
 const save=()=>{store.set("people",people);store.set("opts",opts)};
 const P=id=>G.players.find(p=>p.id===id);
 const playing=()=>opts.on.map(id=>people.find(p=>p.id===id)).filter(Boolean);
@@ -693,7 +703,7 @@ function nextRound(){
  G.players.forEach(p=>G.gain[p.id]=0);
  if(G.mode==="chain"){
   const all=shuffle([...Object.values(WORDS).flat(),...PICS.flatMap(g=>Object.keys(g))]);
-  G.chain=[];G.prompts=shuffle([...new Set([...shuffle(own).slice(0,1),...all])].slice(0,4));
+  G.chain=[];G.prompts=shuffle([...new Set([...shuffle(own).slice(0,1),pick(SILLY),...all])].slice(0,4));
  }else if(G.mode==="fake"){
   const all=PICS.flatMap(g=>Object.keys(g)).filter(n=>!G.used.includes(n));
   G.target=pick(all);G.used.push(G.target);
