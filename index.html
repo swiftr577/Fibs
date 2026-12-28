@@ -106,7 +106,7 @@ figcaption{font-weight:700;margin-top:8px;font-size:16px}
 dialog{margin:auto;border:0;border-radius:18px;background:var(--paper);color:var(--ink);padding:22px;width:min(420px,calc(100vw - 36px));max-height:min(86dvh,calc(100dvh - 2*env(safe-area-inset-top) - 16px));overflow:auto}
 dialog::backdrop{background:rgba(4,30,26,.78)}
 dialog h2{margin-bottom:10px}dialog h3{margin:16px 0 4px}dialog .btn{margin-top:16px}
-dialog .btn.alt{color:#fff}dialog img,dialog canvas{display:block;margin:0 auto 10px;max-width:100%;max-height:calc(86dvh - 260px);aspect-ratio:5/6;border-radius:4px;border:2px solid var(--ink)}
+dialog .btn.alt{color:#fff}dialog .btn.alt[disabled]{color:#B9D6D0}dialog img,dialog canvas{display:block;margin:0 auto 10px;max-width:100%;max-height:calc(86dvh - 260px);aspect-ratio:5/6;border-radius:4px;border:2px solid var(--ink)}
 .ver{font-size:13px;color:#A9CFC6;text-align:center}
 .v3{position:relative;overflow:hidden}
 .stage .v3{flex:1;width:calc(100% + 36px);margin:0 -18px;min-height:190px;max-height:520px}
@@ -383,7 +383,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="2.7";
+const VERSION="2.8";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -901,11 +901,17 @@ function chainTurn(){
  if(l.type==="art")return show(`${gameBar()}<h2 class="mid">What is this?</h2><div class="stage"><img class="card" style="max-width:min(300px,40dvh)" src="${G.cards[l.by]}" alt="${esc(P(l.by).name)}'s painting"></div><input type="text" id="tx" maxlength="30" data-enter="guess2" placeholder="Your best guess" aria-label="Your best guess" autocomplete="off"><button class="btn" data-a="guess2">That's my guess</button>`);
  show(`${gameBar()}<div class="stage"><p class="soft">Paint this</p><div class="role">${esc(cap(l.text))}</div><p>The next player only sees your painting. No letters or numbers.</p></div><button class="btn" data-a="paint">Start painting</button>`);
 }
-function play(id,el,ms=3500){const q=replay(id),t0=performance.now(),still=()=>el.innerHTML=`<img src="${G.cards[id]}" alt="${esc(P(id).name)}'s painting">`;if(calm||!(G.strokes[id]||[]).length)return still();el.replaceChildren(q.canvas);
- const f=t=>{if(!q.canvas.isConnected)return;const k=(t-t0)/ms;if(q.at(k))Sfx.brush(14,"Round");k<1?requestAnimationFrame(f):still()};requestAnimationFrame(f)}
+function play(id,el,btn){ // btn is set when someone asked to watch; otherwise Reduce Motion wins
+ const still=()=>{el.innerHTML=`<img src="${G.cards[id]}" alt="${esc(P(id).name)}'s painting">`;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Watch it again"}},st=G.strokes&&G.strokes[id]||[];
+ if(!st.length||(calm&&!btn))return still();
+ let q;try{q=replay(id)}catch(e){return still()}
+ const ms=Math.min(9000,2600+st.reduce((n,k)=>n+k.p.length,0)*5);let t0=0,done=false;el.replaceChildren(q.canvas);if(btn){btn.disabled=true;btn.textContent="Painting\u2026"}
+ const end=()=>{if(!done){done=true;if(q.canvas.isConnected)still()}},f=t=>{if(done||!q.canvas.isConnected)return;t0=t0||t;const k=(t-t0)/ms;try{if(q.at(k))Sfx.brush(14,"Round")}catch(e){return end()}k<1?requestAnimationFrame(f):end()};
+ requestAnimationFrame(f);setTimeout(end,ms+2500);
+}
 function chainShow(){
  keep();const l=G.chain[G.turn],n=esc(P(l.by).name),end=G.turn===G.chain.length-1;
- show(`${gameBar()}<div class="stage"><h2>${l.type==="art"?`${n} painted`:l.type==="word"?`${n} started with`:`${n} thought it was`}</h2>${l.type==="art"?`<div id="zm" class="big"></div>`:`<div class="role huge">${esc(cap(l.text))}</div>`}</div><button class="btn" data-a="link">${end?"See the whole chain":"Next"}</button>`);
+ show(`${gameBar()}<div class="stage"><h2>${l.type==="art"?`${n} painted`:l.type==="word"?`${n} started with`:`${n} thought it was`}</h2>${l.type==="art"?`<div id="zm" class="big"></div>${calm&&(G.strokes[l.by]||[]).length?`<button class="link" data-a="watch" data-v="${l.by}">Watch it being painted</button>`:""}`:`<div class="role huge">${esc(cap(l.text))}</div>`}</div><button class="btn" data-a="link">${end?"See the whole chain":"Next"}</button>`);
  if(l.type==="art")play(l.by,$("#zm"));else G.turn?Sfx.flip():Sfx.pop();
 }
 const plain=t=>t.toLowerCase().replace(/^(a|an|the) /,"").replace(/[^\p{L}\p{N}]/gu,"");
@@ -951,7 +957,7 @@ function board(){
  const b=store.get("board",{}),rows=k=>Object.entries(b[k]||{}).map(([id,r])=>({...r,id})).sort((x,y)=>y.pts-x.pts||y.wins-x.wins),now=rows(weekKey()),fc=r=>face({...r.p,photo:(people.find(q=>q.id===r.id)||{}).photo}),old=rows(weekKey(-1)).filter(r=>r.pts);
  show(`<div class="bar"><button class="link" data-a="home">Home</button></div><h2>This week's leaderboard</h2><p class="soft">Starts fresh every Monday. Scores are kept on this phone.</p>
  ${now.length?`<div class="list">${now.map((r,i)=>`<div style="--i:${i}" class="row ${!i&&r.pts?"first":""}">${fc(r)}<span class="nm">${esc(r.p.name)}</span><i>${r.wins} win${r.wins===1?"":"s"}</i><b>${r.pts}</b></div>`).join("")}</div>`:`<p>No matches finished yet this week. Win one to take the top spot.</p>`}
- ${old.length?`<p>Last week's champion: <b>${old.filter(r=>r.pts===old[0].pts).map(r=>esc(r.p.name)).join(" and ")}</b></p>`:""}`);
+ ${old.length?`<p>Last week's champion: <b>${old.filter(r=>r.pts===old[0].pts).map(r=>esc(r.p.name)).join(" and ")}</b></p>`:""}${now.length||old.length?`<div class="grow"></div><button class="btn alt" data-a="resetb">Reset leaderboard</button>`:""}`);
 }
 function ask(title,body,yes,act){dlg.innerHTML=`<h2>${title}</h2><p>${body}</p><button class="btn" data-a="${act}">${yes}</button><button class="btn alt" data-a="close">Cancel</button>`;dlg.showModal()}
 const HELP=`<h2>How to play</h2><h3>Spot the fake</h3><p>Everyone gets a card with part of a picture printed on it. A genuine card matches the target. A fake has a lookalike, such as a bear instead of a cat.</p><p>Paint yours in secret so it looks like the target. Unless you set it to Hidden, the old print can show through. Every card has a stray line, so a mess proves nothing. Then lay out the cards, argue, and vote.</p><p>Catch a fake: 2 points. Accuse a genuine card: lose 1. Your fake earns 1 for each player it fools.</p>
@@ -980,6 +986,8 @@ const A={
   else{G.votes[me]=i<0?[v]:[];if(i<0){const k=G.players.findIndex(p=>p.id===me),nx=[...G.players.slice(k+1),...G.players.slice(0,k)].find(p=>!G.votes[p.id].length);if(nx){sync();G.voter=nx.id;keep();return setTimeout(()=>$(".hang")&&sync(),calm?0:380)}}}
   keep();sync()},
  tally(){G.fresh=true;wipe("#8CCBF2",reveal0)},
+ resetb(){ask("Reset the leaderboard?","This clears this week's points and last week's champion for good. Painters and anything they've unlocked stay.","Reset leaderboard","resetb2")},
+ resetb2(){dlg.close();save();store.del("board");board();toast("Leaderboard reset")},
  sound(v,k,el){toast(SNDS[Sfx.cycle()][0]);el.innerHTML=sndIcon();el.setAttribute("aria-label","Sound: "+SNDS[Sfx.mode][0])},
  share(){shareWall()},vote,
  pick(v,k,el){const f=G.mode==="fake";if(votes.has(v))votes.delete(v);else{if(!f)votes.clear();votes.add(v)}
@@ -989,7 +997,7 @@ const A={
  guess(v){G.guess=v;if(v===G.word)G.gain[G.exposed]+=2;answersImp()},
  scores,next(){wipe("#8CCBF2",nextRound)},
  zoom(v){dlg.innerHTML=`<div id="zm"><img src="${G.cards[v]}" alt=""></div><h3>${esc(P(v).name)}</h3>${(G.mode==="imp"||G.step==="result")&&G.strokes&&(G.strokes[v]||[]).length?`<button class="btn alt" data-a="watch" data-v="${v}">Watch it being painted</button>`:""}<button class="btn" data-a="close">Close</button>`;dlg.showModal()},
- watch(v){play(v,$("#zm"))},peek,
+ watch(v,k,el){const z=dlg.open?dlg.querySelector("#zm"):$("#zm");play(v,z,el)},peek,
  link(){if(G.turn<G.chain.length-1){G.turn++;chainShow()}else chainEnd()},
  choose(v){const w=(v||$("#tx").value).trim();if(!w){toast("Type something first");return $("#tx").focus()}const p=P(G.order[G.turn]);G.chain.push({by:p.id,type:"word",text:w});keep();G.order.length%2?wipe(p.col,advance):paint()},
  guess2(){const w=$("#tx").value.trim();if(!w){toast("Take a guess first");return $("#tx").focus()}const p=P(G.order[G.turn]);G.chain.push({by:p.id,type:"guess",text:w});document.activeElement.blur();wipe(p.col,advance)},
