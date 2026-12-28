@@ -244,6 +244,30 @@ Object.assign(HAT,{
  Halo(g){const h=M(new T.TorusGeometry(.44,.055,14,50).rotateX(PI/2),mat("#FFE27A",{r:.15,m:.2}),0,.4,0);g.add(h)}
 });
 {const w=HAT.Wizard;HAT.Wizard=g=>{w(g);g.children.forEach(o=>{o.scale.multiplyScalar(.8);o.position.multiplyScalar(.8)})}}
+const SKIN={};
+function measure(kind,b){ // front surface of a body on a grid, by ray casting
+ if(SKIN[kind])return;const n=29,m=45,z=new Float32Array(n*m),h=new Float32Array(n*m),rc=new T.Raycaster(),o=new T.Vector3(),d=new T.Vector3(0,0,-1);b.updateMatrixWorld(true);
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){o.set(-.56+i*.04,.1+j*.04,3);rc.set(o,d);const hit=rc.intersectObject(b,true).filter(q=>!q.object.material.transparent||kind==="Jar")[0];if(hit){z[j*n+i]=hit.point.z;h[j*n+i]=1}}
+ for(let k=0;k<9;k++){const c=z.slice();for(let j=0;j<m;j++)for(let i=0;i<n;i++)if(!h[j*n+i]){let t=0,w=0;[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,e])=>{const x=i+a,y=j+e;if(x>=0&&y>=0&&x<n&&y<m&&c[y*n+x]){t+=c[y*n+x];w++}});if(w)z[j*n+i]=t/w}}
+ const zs=z.map((v,q)=>{const i=q%n,j=(q-i)/n;let t=0,w=0;for(let a=-1;a<2;a++)for(let e=-1;e<2;e++){const x=i+a,y=j+e;if(x>=0&&y>=0&&x<n&&y<m){t+=z[y*n+x];w++}}return Math.max(v,t/w)});
+ const hs=h.map((v,q)=>{const i=q%n,j=(q-i)/n;let t=1;for(let a=-1;a<2;a++)for(let e=-1;e<2;e++){const x=i+a,y=j+e;t=Math.min(t,x>=0&&y>=0&&x<n&&y<m?h[y*n+x]:0)}return t});
+ SKIN[kind]={n,m,z:zs,h:hs}}
+function skinAt(kind,x,y){const g=SKIN[kind],u=clamp((x+.56)/.04,0,g.n-1.001),v=clamp((y-.1)/.04,0,g.m-1.001),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,f=t=>(t[j*g.n+i]*(1-a)+t[j*g.n+i+1]*a)*(1-b)+(t[(j+1)*g.n+i]*(1-a)+t[(j+1)*g.n+i+1]*a)*b;return[f(g.z),f(g.h)]}
+const faceCache={};
+function clayFace(url,col,natural){ // repaint the photo in the character's clay, keeping eyes, lips and shading
+ const key=url.length+url.slice(-60)+col+natural;if(faceCache[key])return faceCache[key];
+ const w=256,h=320,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(FACE[url],0,0,w,h);const im=x.getImageData(0,0,w,h),d=im.data,cl=new T.Color(col),B=["r","g","b"].map(q=>cl.clone().convertLinearToSRGB()[q]*255);
+ const med=a=>a.sort((p,q)=>p-q)[a.length>>1],S=[[],[],[]];for(let j=165;j<235;j+=3)for(let i=70;i<186;i+=3){const o=(j*w+i)*4;for(let k=0;k<3;k++)S[k].push(d[o+k])}
+ const sk=S.map(med),lum=(r,g,b)=>.3*r+.59*g+.11*b,L=Math.max(30,lum(...sk)),st=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
+ // soften large shadows from the photo's own lighting so the 3D light does the work
+ const sm=document.createElement("canvas");sm.width=16;sm.height=20;const sx=sm.getContext("2d");sx.imageSmoothingQuality="high";sx.drawImage(c,0,0,16,20);const bc=document.createElement("canvas");bc.width=w;bc.height=h;const bx=bc.getContext("2d");bx.imageSmoothingQuality="high";bx.drawImage(sm,0,0,w,h);const bl=bx.getImageData(0,0,w,h).data;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=(j*w+i)*4,r=d[o],g=d[o+1],b=d[o+2],l=lum(r,g,b),lo=lum(bl[o],bl[o+1],bl[o+2]),flat=Math.pow(L/Math.max(24,lo),.45),rel=clamp(l/L*flat,0,1.6);
+  const sum=r+g+b+1,ss=sk[0]+sk[1]+sk[2]+1,far=Math.abs(r/sum-sk[0]/ss)+Math.abs(g/sum-sk[1]/ss)+Math.abs(b/sum-sk[2]/ss);
+  const u=(i-128)/128,v=(j-160)/160,keep=natural?1:Math.max(.12,st(.05,.17,far)*.85,st(.62,.3,rel)*.6),e=Math.hypot(u/.93,(v-.02)/.95),a=(1-st(natural?.68:.54,natural?.97:.9,e))*(natural?st(-.95,-.62,v):st(-.68,-.4,v));
+  for(let k=0;k<3;k++){const clay=rel<=1?B[k]*Math.pow(rel,1.15):B[k]+(255-B[k])*(rel-1)*.8,ph=Math.min(255,d[o+k]*flat);d[o+k]=clay*(1-keep)+ph*keep}
+  // features stay solid while bare skin melts into the body
+  d[o+3]=255*a}
+ x.putImageData(im,0,0);return faceCache[key]=c}
 function wear(b,c,p,s,E,mz){ // outfits earned by winning
  const x=p.extra;
  if(x==="Shades"){const m=mat(INK,{r:.08,b:0});[-1,1].forEach(k=>{const l=M(box(.35,.25,.07,.034),m,k*.2,E,s.z(.2)+.11);l.rotation.y=k*.12;b.add(l)});b.add(M(box(.14,.05,.05,.02),m,0,E+.06,s.z(0)+.1))}
@@ -251,7 +275,7 @@ function wear(b,c,p,s,E,mz){ // outfits earned by winning
  if(x==="Cape"){const h=E-.12,geo=new T.CylinderGeometry(1,1.38,h,40,6,true,PI*.42,PI*1.16),q=geo.attributes.position;for(let i=0;i<q.count;i++){const a=Math.atan2(q.getX(i),q.getZ(i)),d=(h/2-q.getY(i))/h,w=1+Math.sin(a*11)*.05*d;q.setX(i,q.getX(i)*(s.w+.07)*w);q.setZ(i,q.getZ(i)*(s.d+.1)*w)}geo.computeVertexNormals();b.add(M(geo,mat("#E5383B",{r:.85,d:1}),0,.1+h/2-.02,0));[-1,1].forEach(k=>{const X=Math.min(.36,s.w-.12),d=M(ball(.07,18),mat("#FFC928",{r:.25,m:.3}),k*X,E-(p.photo?.5:.36),s.z(X)+.02);d.scale.z=.6;b.add(d)})}
 }
 function person(p){
- const g=new T.Group(),b=new T.Group();g.add(b);const s=BODIES[p.body](b,p.col),E=s.eye;
+ const g=new T.Group(),b=new T.Group();g.add(b);const s=BODIES[p.body](b,p.col),E=s.eye;if(p.photo&&FACE[p.photo])measure(p.body,b);if(p.body==="Rubber")s.skin="#F3EFE7";
  const c={g,b,p,s,seed:Math.random()*10,mood:"idle",hop:-9,wave:-9,born:now,arms:[],eyes:[],baseX:0,face:0,lk:0};
  for(const k of[-1,1]){const f=M(ball(.17,20),INK,k*Math.min(.26,s.w*.5),.08,.07);f.scale.set(1,.55,1.35);g.add(f);
   const e=new T.Group(),z=s.z(.2);e.position.set(k*.2,E,z);const w=M(ball(.15),mat("#FFFFFF",{r:.18,b:0}));w.scale.z=.55;const pu=new T.Group();pu.position.z=.065;const d=M(ball(.078,18),mat(INK,{r:.1,b:0}));d.scale.z=.45;const hl=M(ball(.024,10),mat("#FFFFFF",{r:.1,b:0}),.028,.034,.033);pu.add(d,hl);e.add(w,pu);b.add(e);c.eyes.push({e,pu});
@@ -269,10 +293,15 @@ function person(p){
  if(x==="Eyepatch"){const z=s.z(.2),e=M(ball(.18,20),mat(INK,{r:.6}),.2,E-.01,z+.05);e.scale.set(1,.95,.5);b.add(e);const st=M(tube([[-s.w*.93,E+.2,s.d*.35],[-.2,E+.19,s.z(.2)+.02],[.05,E+.13,s.z(.05)+.03],[.2,E+.08,z+.1],[s.w*.95,E-.02,s.d*.35]],.02,30),mat(INK,{r:.6}));b.add(st)}
  wear(b,c,p,s,E,mz);
  const im=p.photo&&FACE[p.photo];
- if(im){const k=Math.min(1,(s.w-.05)/.36),geo=new T.RingGeometry(.001,1,56,10),q=geo.attributes.position,at=(x,y)=>[x*.36*k,y*.45*k,s.z(Math.min(.36*k*.98,Math.abs(x*.36*k)))+.05];
-  for(let i=0;i<q.count;i++)q.setXYZ(i,...at(q.getX(i),q.getY(i)));const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;
-  const f=new T.Mesh(geo,new T.MeshBasicMaterial({map:t,toneMapped:false}));f.position.y=E-.05;b.add(f);
-  const pts=[];for(let i=0;i<48;i++){const a=i/48*2*PI;pts.push(new T.Vector3(...at(Math.cos(a),Math.sin(a))))}const rim=M(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),72,.036,10,true),"#FFFDF5",0,E-.05,0);b.add(rim);
+ if(im){const k=Math.min(1,(s.w-.02)/.46),nx=44,ny=54,geo=new T.PlaneGeometry(1,1,nx,ny),q=geo.attributes.position,cy=E-.062,al=[],g2=(x,y,a,b)=>Math.exp(-(x*x/a/a+y*y/b/b));
+  for(let i=0;i<q.count;i++){const u=q.getX(i)*2,v=q.getY(i)*2,x=u*.46*k,y=v*.55,[z,hit]=skinAt(p.body,x,cy+y);
+   // gentle sculpting: nose, brow, cheeks, chin and shallow eye sockets
+   const rel=(.085*g2(u,v+.17,.15,.2)+.035*g2(u,v-.32,.55,.1)+.028*(g2(u-.44,v+.2,.2,.2)+g2(u+.44,v+.2,.2,.2))+.03*g2(u,v+.72,.24,.13)+.02*g2(u,v+.45,.26,.09)-.016*(g2(u-.39,v-.11,.16,.09)+g2(u+.39,v-.11,.16,.09)))*k;
+   q.setXYZ(i,x,y,z+.012+Math.max(-.004,rel));al.push(1,1,1,hit)}
+  geo.setAttribute("color",new T.Float32BufferAttribute(al,4));geo.computeVertexNormals();
+  const cvs=clayFace(p.photo,s.skin||p.col,p.blend==="Natural"),t=new T.CanvasTexture(cvs);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+  const f=new T.Mesh(geo,new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:1.6,roughness:.62,transparent:true,vertexColors:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));f.position.y=cy;f.receiveShadow=true;f.renderOrder=2;b.add(f);
+  c.lids=[-1,1].map(e=>{const X=e*.18*k,l=M(ball(.105*k,20),mat(s.skin||p.col),X,E,skinAt(p.body,X,E)[0]+.012);l.scale.set(1,.72,.32);l.visible=false;b.add(l);return l});
   c.eyes.forEach(e=>e.e.visible=false);c.brows.forEach(e=>e.visible=false);c.noMouth=true}
  if(p.hat!=="None"){const h=new T.Group();HAT[p.hat](h);h.position.y=s.top;h.scale.setScalar(s.hs);h.rotation.z=-.07;b.add(h);c.hat=h;const tip=b.getObjectByName("tip");if(tip)tip.visible=false}
  return c}
@@ -296,6 +325,7 @@ function pose(c,t,dt,still){
  L(c.arms[0].rotation,"z",-al,14);L(c.arms[1].rotation,"z",ar,14);
  const bl=still?1:clamp(Math.abs(((q*.29)%1)-.5)*2*30<1?.08:1);
  c.eyes.forEach(e=>{L(e.e.scale,"y",bl,40);L(e.pu.position,"x",lookX,12);L(e.pu.position,"y",lookY,12)});
+ if(c.lids)c.lids.forEach(l=>l.visible=bl<.5);
  c.brows.forEach((b,i)=>{L(b.rotation,"z",(i?-1:1)*brow,10);L(b.position,"y",c.s.eye+.24+by,10)});
  c.smile.visible=mouth==="smile"&&c.p.extra!=="Moustache";c.frown.visible=mouth==="frown"&&c.p.extra!=="Moustache";c.oh.visible=mouth==="oh";
  if(c.noMouth)c.smile.visible=c.frown.visible=c.oh.visible=false;
@@ -353,12 +383,12 @@ return{
   if(o.go&&view.go)view.go();
   if(ro)ro.disconnect();ro=new ResizeObserver(size);ro.observe(el);size();if(RM){pose_all(0);draw()}run();return true},
  stop(){if(view){free(scene);view=scene=null;if(ro)ro.disconnect();cv.remove()}},
- photo(p){if(!init())return null;const k=[p.body,p.col,p.hat,p.extra,p.photo&&FACE[p.photo]?p.photo.length+p.photo.slice(-60):""].join();if(cache[k])return cache[k];
+ photo(p){if(!init())return null;const k=[p.body,p.col,p.hat,p.extra,p.photo&&FACE[p.photo]?p.photo.length+p.photo.slice(-60)+(p.blend||""):""].join();if(cache[k])return cache[k];
   const kt=now,ks=scene,ku=sun;now=0;const s=newScene(false),c=person(p);c.face=.22;s.add(c.g);c.seed=0;pose(c,0,1,true);c.g.rotation.y=.22;R.setPixelRatio(1);R.setSize(216,252,false);frame(1.62,2.2,1.17,216/252,.08);R.render(s,cam);const u=cache[k]=cv.toDataURL("image/png");
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="2.2";
+const VERSION="2.3";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -573,7 +603,7 @@ const WHAT={Cowboy:"cowboy hat",Splat:"splat brush",Shades:"shades",Glue:"glue b
 const FACE={},loadFace=u=>new Promise(ok=>{if(!u||FACE[u])return ok();const m=new Image();m.onload=()=>{FACE[u]=m;ok()};m.onerror=ok;m.src=u});
 const COLS=["#FF6B52","#FFC928","#8CCBF2","#F58BB4","#8FD16A","#B08BE8","#F98B2B","#5CC9B5"];
 const BRUSHES=["Round","Flat","Crayon","Spray","Twin","Splat","Comb"];
-function flat(p){return `<svg viewBox="0 -4 120 144" aria-hidden="true">${BODY[p.body](p.col)}<g fill="#1B2130"><circle cx="46" cy="76" r="8" fill="#fff"/><circle cx="76" cy="76" r="8" fill="#fff"/><circle cx="48" cy="77" r="4.5"/><circle cx="78" cy="77" r="4.5"/></g>${p.extra==="Moustache"?"":'<path d="M52 92Q61 101 71 91" fill="none" stroke="#1B2130" stroke-width="4" stroke-linecap="round"/>'}${p.photo?`<image href="${p.photo}" x="32" y="50" width="58" height="72" preserveAspectRatio="xMidYMid slice" style="clip-path:ellipse(29px 36px at 61px 86px)"/>`:""}${EXTRAS[p.extra]}${HATS[p.hat]}</svg>`}
+function flat(p){return `<svg viewBox="0 -4 120 144" aria-hidden="true">${BODY[p.body](p.col)}<g fill="#1B2130"><circle cx="46" cy="76" r="8" fill="#fff"/><circle cx="76" cy="76" r="8" fill="#fff"/><circle cx="48" cy="77" r="4.5"/><circle cx="78" cy="77" r="4.5"/></g>${p.extra==="Moustache"?"":'<path d="M52 92Q61 101 71 91" fill="none" stroke="#1B2130" stroke-width="4" stroke-linecap="round"/>'}${p.photo?`<image href="${p.photo}" x="32" y="50" width="58" height="72" preserveAspectRatio="xMidYMid slice" style="-webkit-mask:radial-gradient(closest-side,#000 65%,#0000);mask:radial-gradient(closest-side,#000 65%,#0000)"/>`:""}${EXTRAS[p.extra]}${HATS[p.hat]}</svg>`}
 function face(p){const u=Stage.photo(p);return u?`<img class="av" src="${u}" alt="">`:flat(p)}
 const CAST=[["Tube","Beret","None",0],["Pot","None","Moustache",2],["Pencil","None","Glasses",1],["Sponge","Party","None",3],["Palette","Topper","Eyepatch",4]].map(a=>({body:a[0],hat:a[1],extra:a[2],col:COLS[a[3]]}));
 
@@ -641,7 +671,7 @@ function editor(){
  show(`<div class="bar"><button class="link" data-a="cancel">Cancel</button>${d.id?`<button class="link" data-a="del">Remove painter</button>`:""}</div>
  <div class="v3 look"></div>
  <input type="text" id="nm" maxlength="12" placeholder="Painter's name" aria-label="Painter's name" autocomplete="off" value="${esc(d.name)}">
- <div class="set"><h3>Face</h3><div class="seg"><button data-a="nophoto" class="${d.photo?"":"on"}" aria-pressed="${!d.photo}">Painted</button><button data-a="photo" class="${d.photo?"on":""}" aria-pressed="${!!d.photo}">${d.photo?"Change photo":"Use a photo"}</button></div><p class="soft small">Photos stay on this phone. Ask before adding someone else.</p></div>
+ <div class="set"><h3>Face</h3><div class="seg"><button data-a="nophoto" class="${d.photo?"":"on"}" aria-pressed="${!d.photo}">Painted</button><button data-a="photo" class="${d.photo?"on":""}" aria-pressed="${!!d.photo}">${d.photo?"Change photo":"Use a photo"}</button></div><p class="soft small">Photos stay on this phone. Ask before adding someone else.</p>${d.photo?`<div class="seg"><button data-a="dset" data-k="blend" data-v="Clay" class="${d.blend!=="Natural"?"on":""}" aria-pressed="${d.blend!=="Natural"}">Sculpted in clay</button><button data-a="dset" data-k="blend" data-v="Natural" class="${d.blend==="Natural"?"on":""}" aria-pressed="${d.blend==="Natural"}">Natural colours</button></div>`:""}</div>
  <div class="set"><h3>Character</h3>${ch("body",Object.keys(BODY))}</div>
  <div class="set"><h3>Colour</h3><div class="swatches">${COLS.map((c,i)=>`<button data-a="dset" data-k="col" data-v="${c}" aria-label="Colour ${i+1}" aria-pressed="${c===d.col}" class="${c===d.col?"on":""}" style="background:${c}"></button>`).join("")}</div></div>
  <div class="set"><h3>Hat</h3>${ch("hat",Object.keys(HATS))}</div>
@@ -894,7 +924,7 @@ async function buildWall(){ // made ahead of time so the share sheet opens strai
 function crop(img){
  const c=mk(256,320),x=c.getContext("2d"),base=Math.max(256/img.width,320/img.height);let z=1,ox=0,oy=0,last=null;
  const draw=()=>{const k=base*z,w=img.width*k,h=img.height*k,mx=(w-256)/2,my=(h-320)/2;ox=Math.min(mx,Math.max(-mx,ox));oy=Math.min(my,Math.max(-my,oy));x.drawImage(img,128-w/2+ox,160-h/2+oy,w,h)};
- dlg.innerHTML=`<h2>Line up the face</h2><p>Drag to move it. Put the eyes on the line.</p><div class="crop"><svg viewBox="0 0 256 320" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H256V320H0ZM128 2A126 158 0 1 0 128 318A126 158 0 1 0 128 2Z" fill="#FFFDF5" opacity=".78"/><path d="M34 142H222" stroke="#FFC928" stroke-width="3" stroke-dasharray="9 8"/></svg></div><label class="zoom">Zoom <input type="range" min="1" max="4" step=".01" value="1"></label><button class="btn" data-a="usephoto">Use this photo</button><button class="btn alt" data-a="close">Cancel</button>`;
+ dlg.innerHTML=`<h2>Line up the face</h2><p>Drag to move it. Put an eye in each circle.</p><div class="crop"><svg viewBox="0 0 256 320" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H256V320H0ZM128 2A126 158 0 1 0 128 318A126 158 0 1 0 128 2Z" fill="#FFFDF5" opacity=".78"/><g fill="none" stroke="#FFC928" stroke-width="4"><circle cx="78" cy="142" r="21"/><circle cx="178" cy="142" r="21"/></g></svg></div><label class="zoom">Zoom <input type="range" min="1" max="4" step=".01" value="1"></label><button class="btn" data-a="usephoto">Use this photo</button><button class="btn alt" data-a="close">Cancel</button>`;
  const box=dlg.querySelector(".crop");box.prepend(c);draw();
  box.onpointerdown=e=>{last=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId)};box.onpointermove=e=>{if(!last)return;const s=256/box.clientWidth;ox+=(e.clientX-last[0])*s;oy+=(e.clientY-last[1])*s;last=[e.clientX,e.clientY];draw()};box.onpointerup=box.onpointercancel=()=>last=null;
  dlg.querySelector("[type=range]").oninput=e=>{const q=+e.target.value;ox*=q/z;oy*=q/z;z=q;draw()};
