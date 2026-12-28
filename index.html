@@ -103,7 +103,7 @@ figcaption{font-weight:700;margin-top:8px;font-size:16px}
  #app.paint .tools{justify-content:end}
 }
 @media (min-width:700px){.wallg{grid-template-columns:repeat(3,1fr);gap:24px}.wallg.two{grid-template-columns:repeat(2,minmax(0,320px));justify-content:center}.wallg.one{grid-template-columns:minmax(0,380px)}}
-dialog{margin:auto;border:0;border-radius:18px;background:var(--paper);color:var(--ink);padding:22px;width:min(420px,calc(100vw - 36px));max-height:86dvh;overflow:auto}
+dialog{margin:auto;border:0;border-radius:18px;background:var(--paper);color:var(--ink);padding:22px;width:min(420px,calc(100vw - 36px));max-height:min(86dvh,calc(100dvh - 2*env(safe-area-inset-top) - 16px));overflow:auto}
 dialog::backdrop{background:rgba(4,30,26,.78)}
 dialog h2{margin-bottom:10px}dialog h3{margin:16px 0 4px}dialog .btn{margin-top:16px}
 dialog .btn.alt{color:#fff}dialog img,dialog canvas{display:block;margin:0 auto 10px;max-width:100%;max-height:calc(86dvh - 260px);aspect-ratio:5/6;border-radius:4px;border:2px solid var(--ink)}
@@ -112,7 +112,8 @@ dialog .btn.alt{color:#fff}dialog img,dialog canvas{display:block;margin:0 auto 
 .stage .v3{flex:1;width:calc(100% + 36px);margin:0 -18px;min-height:190px;max-height:520px}
 .v3.flat{display:flex;justify-content:center;align-items:flex-end;gap:12px}.v3.flat svg{height:100%;max-height:200px;max-width:32%}.v3.flat .card{width:44%;align-self:center}
 .shelf{height:clamp(180px,46vw,250px);margin:-12px -18px 0;border-radius:0 0 10px 10px}
-.look{height:230px;position:sticky;top:0;z-index:2;background:var(--wall);margin:0 -18px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--wall);z-index:4}
+.look{height:230px;position:sticky;top:env(safe-area-inset-top);z-index:2;background:var(--wall);margin:0 -18px}
 .pod{height:clamp(270px,42dvh,420px);margin:0 -18px}
 #app.fit{height:100dvh;min-height:560px}#app.fit>.v3{flex:1;min-height:0;margin:0 -18px}#app.fit .stage{min-height:0;gap:12px}#app.fit .stage .v3{min-height:90px}.two{min-height:51px}.stage .seg{width:100%}
 .wipe{position:fixed;inset:0;z-index:50}.wipe svg{width:100%;height:100%}.wipe path{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -132,7 +133,7 @@ dialog[open]{animation:pop .32s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{tr
 .r{display:flex;align-items:center;gap:10px}.snd{width:44px;height:44px;display:grid;place-items:center;color:var(--sky)}
 .hs{height:0;display:flex;justify-content:flex-end}.hs .snd{z-index:3}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translate(-50%,90px);background:var(--sun);color:var(--ink);font-weight:800;padding:12px 20px;border-radius:12px;z-index:60;transition:transform .3s cubic-bezier(.2,1.3,.4,1),visibility .3s;visibility:hidden;white-space:nowrap}#toast.on{transform:translate(-50%,0);visibility:visible}
-.q,.tx{display:grid;place-items:center;color:var(--ink);font-weight:900;font-size:80px}.tx{font-size:22px;line-height:1.1;background:var(--sun);padding:8px;overflow-wrap:anywhere;text-align:center}
+#app{overflow-x:clip}.q,.tx{display:grid;place-items:center;color:var(--ink);font-weight:900;font-size:80px}.tx{font-size:22px;line-height:1.1;background:var(--sun);padding:8px;overflow-wrap:anywhere;text-align:center}
 .clock.big{text-align:center;font-size:64px;line-height:1;color:var(--sun)}.role{overflow-wrap:anywhere;max-width:100%}.huge{font-size:clamp(48px,15vw,84px);color:var(--sun)}
 .big{width:min(330px,46dvh)}.big img,.big canvas{display:block;width:100%;aspect-ratio:5/6;border-radius:4px;box-shadow:0 5px 0 var(--deep)}
 .chain{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px}.chain .nm{font-size:15px}
@@ -142,10 +143,17 @@ dialog[open]{animation:pop .32s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{tr
 .awards{display:flex;flex-direction:column;gap:6px}.awards div{display:flex;align-items:center;gap:12px;animation:turn .6s cubic-bezier(.2,1.1,.35,1) both;animation-delay:calc(1.5s + var(--i)*.3s)}.awards .av,.awards svg{width:58px;height:68px;flex:none}.awards b{display:block;font-size:20px;color:var(--sun);line-height:1.15}
 .crop{position:relative;width:min(230px,34dvh);aspect-ratio:4/5;margin:12px auto;touch-action:none;cursor:grab;overflow:hidden;border-radius:10px}.crop canvas,.crop svg{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0}.crop svg{pointer-events:none}
 .zoom{display:flex;gap:12px;align-items:center;font-weight:800}.zoom input{flex:1;min-height:44px;accent-color:#0F5C52}
-.count{position:fixed;inset:0;z-index:55;background:rgba(6,42,37,.86);display:grid;place-items:center}.count b{font-size:min(56vw,300px);line-height:1;font-weight:900;color:var(--sun);animation:hit .5s cubic-bezier(.2,1.5,.4,1)}.count b.w{font-size:min(27vw,170px);color:#fff}@keyframes hit{from{transform:scale(2.2);opacity:0}}
-.jury{display:flex;gap:8px;justify-content:center}.jury button,.point button{background:var(--deep);border:4px solid transparent;border-radius:12px;padding:3px 0 5px;text-align:center;min-width:0;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}.jury button{flex:0 1 74px}
-.jury .on,.point .on{border-color:var(--coral);transform:scale(1.05)}.jury .av,.jury svg,.point .av,.point svg{width:44px;height:51px;display:block;margin:auto}.jury small,.point small{display:block;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
-.point{display:flex;gap:6px;align-items:center;border-bottom:3px solid var(--rail);padding-bottom:8px}.point .nm{flex:0 0 66px}.point button{flex:0 1 60px}
+.voters{display:flex;gap:5px}.voters button{position:relative;flex:1 1 0;min-width:0;max-width:84px;background:var(--deep);border:3px solid transparent;border-radius:12px;padding:3px 0 4px;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}.voters .on{border-color:var(--sun);transform:scale(1.05)}
+.voters .av,.voters svg{width:36px;height:42px;display:block;margin:auto}.voters small{display:block;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}.voters em{position:absolute;top:-5px;right:-2px;min-width:22px;height:22px;border-radius:11px;background:var(--coral);color:var(--ink);font-style:normal;font-weight:900;font-size:14px;line-height:22px;text-align:center}.voters em:empty{display:none}
+#app.tight{gap:11px}#app.tight h2{font-size:27px}.hint{font-size:16px;line-height:1.3;color:var(--mist)}
+.hang{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:8px 12px;justify-items:center}.hang .piece{width:min(100%,max(80px,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 406px)/var(--r)*.8333)))}
+.hit{display:block;width:100%}.fr.on .card{outline:5px solid var(--coral)}.fr.mine .card{opacity:.4}.cap{display:flex;align-items:center;justify-content:center;gap:2px;margin:6px -6px 0;height:34px}.hang .nm{margin:0;font-size:15px;line-height:1.2;min-width:0}.fr{position:relative}.by{position:absolute;left:0;right:0;bottom:-7px;display:flex;justify-content:center;pointer-events:none}.by .av,.by svg{width:24px;height:28px;margin:0 -2px}
+.look1{flex:none;width:32px;height:34px;display:grid;place-items:center;color:var(--sky)}
+.piece[disabled]{cursor:default}.piece[disabled] .card{opacity:.4}
+@media(min-width:700px){.hang{gap:16px 28px}}
+.answers{align-items:start}.still .piece,.still .answers .stamp,.answers.still .stamp{animation:none}.fr{display:block;position:relative}.answers small{display:block;font-size:15px;line-height:1.25;color:var(--mist);margin-top:2px}.answers .stamp{font-size:23px;animation:thunk .28s cubic-bezier(.2,1.5,.5,1) both;animation-delay:calc(.6s + var(--i)*.17s)}
+.jury{display:flex;gap:8px;justify-content:center}.jury button{background:var(--deep);border:4px solid transparent;border-radius:12px;padding:3px 0 5px;text-align:center;min-width:0;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}.jury button{flex:0 1 74px}
+.jury .on{border-color:var(--coral);transform:scale(1.05)}.jury .av,.jury svg{width:44px;height:51px;display:block;margin:auto}.jury small{display:block;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -341,9 +349,6 @@ function confetti(s,n,rain){const g=new T.BoxGeometry(.085,.12,.014),im=new T.In
  return{fire(at,x=0,y=2.4){t0=at;im.visible=true;q.forEach(p=>{const a=Math.random()*2*PI,v=1.2+Math.random()*3;Object.assign(p,rain?{x:(Math.random()-.5)*5,y:4.6+Math.random()*4,z:(Math.random()-.5)*2+.3,vx:0,vy:0,vz:0,d:Math.random()*6}:{x,y,z:.4,vx:Math.cos(a)*v,vy:1.5+Math.random()*3.6,vz:Math.random()*1.4,d:0});p.r=Math.random()*9;p.w=2+Math.random()*6})},
   tick(t){if(t0==null)return;const e=t-t0;q.forEach((p,i)=>{let x,y,z;if(rain){const k=(e*(.75+p.w*.06)+p.d)%7;y=5.2-k;x=p.x+Math.sin(k*2+p.r)*.22;z=p.z}else{const dr=(1-Math.exp(-2.2*e))/2.2;x=p.x+p.vx*dr*1.5;z=p.z+p.vz*dr;y=p.y+p.vy*dr*1.5-1.1*e*e}
    o.position.set(x,Math.max(y,.02),z);y<.03?o.rotation.set(PI/2,0,p.r):o.rotation.set(p.r+e*p.w,p.r*2+e*p.w*.7,p.r);o.scale.setScalar(!rain&&e>3?clamp(4-e):1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.instanceMatrix.needsUpdate=true}}}
-const tex=u=>{const t=new T.TextureLoader().load(u,()=>{if(RM)draw()});t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
-function card(u,cvs){const g=new T.Group(),m=M(box(1.66,1.98,.07,.03),mat("#F2EDE0",{r:.8,b:.3}));const f=new T.Mesh(new T.PlaneGeometry(1.56,1.872),new T.MeshBasicMaterial({map:cvs?(()=>{const t=new T.CanvasTexture(cvs);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;return t})():tex(u),toneMapped:false}));f.position.z=.037;f.receiveShadow=true;g.add(m,f);g.face=f;return g}
-function stampTex(word,col){const c=document.createElement("canvas");c.width=640;c.height=200;const x=c.getContext("2d");x.fillStyle=col;x.beginPath();x.roundRect(8,8,624,184,34);x.fill();x.lineWidth=9;x.strokeStyle="#10231F";x.beginPath();x.roundRect(26,26,588,148,22);x.stroke();x.fillStyle="#10231F";x.font="900 112px ui-rounded,'SF Pro Rounded',Nunito,system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(word,320,106);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 
 const VIEWS={
  cast(v){v.fit=[Math.max(4,v.people.length*1.24+.55),v.mood?3.15:2.6,v.mood?1.42:1.2];v.people.forEach((p,i)=>{const c=person(p);c.g.position.x=c.baseX=(i-(v.people.length-1)/2)*1.24;c.g.position.z=i%2?-.35:.15;c.face=(c.baseX)*-.07;v.add(c);c.dl=i*.11;if(v.mood)c.mood=v.mood});
@@ -351,18 +356,8 @@ const VIEWS={
   v.tick=t=>{v.chars.forEach(c=>{const u=(t-c.dl)/.55;c.baseY=RM?0:u<1?(1-Math.pow(clamp(u),2))*4.2:0;if(!c.in&&u>=1){c.in=1;c.hop=t-.72*.75}});if(t>nx){nx=t+1.8+Math.random()*1.6;const c=v.chars[Math.floor(Math.random()*v.chars.length)];Math.random()<.5?c.hop=t:c.wave=t+1.5}}},
  hero(v){const n=v.people.length;v.fit=[Math.max(2.5,1.7*n),2.75,1.2];v.people.forEach((p,i)=>{const c=person(p);c.tx=(i-(n-1)/2)*1.55;c.mood=v.mood||"idle";c.i=i;v.add(c)});if(v.party)v.con=confetti(v.s,90);
   v.tick=t=>{v.chars.forEach(c=>{const u=clamp((t-c.i*.18)/.95);if(RM){c.g.position.x=c.tx;return}c.g.position.x=lerp(c.tx-3.4,c.tx,u);const k=(u*3)%1;c.baseY=u<1?Math.abs(Math.sin(u*3*PI))*.42:0;c.face=u<1?.9:0;if(u>=1&&!c.in){c.in=1;c.hop=t-.55;if(c.mood==="idle")c.wave=t+2.6;if(c.i===0&&!v.mood)Sfx.pop();if(c.i===0&&v.mood&&v.mood!=="shifty")v.mood==="sad"?Sfx.sad():Sfx.win();if(v.con&&c.i===0)v.con.fire(t,0,1.6)}});if(v.con)v.con.tick(t)}},
- edit(v){v.fit=[2.7,2.75,1.2];v.drag=true;v.spin=0;const c=person(v.people[0]);v.add(c);v.disc=M(lathe([[0,-.14],[.98,-.14],[1.02,-.07],[.98,0],[0,0]],60,.04),mat("#1F8072"));v.s.add(v.disc);c.g.scale.setScalar(v.first||RM?1:.9);
+ edit(v){v.fit=[2.7,3.15,1.38];v.drag=true;v.spin=0;const c=person(v.people[0]);v.add(c);v.disc=M(lathe([[0,-.14],[.98,-.14],[1.02,-.07],[.98,0],[0,0]],60,.04),mat("#1F8072"));v.s.add(v.disc);c.g.scale.setScalar(v.first||RM?1:.9);
   v.tick=t=>{if(!RM)c.g.scale.setScalar(lerp(.88,1,back(t/.38)));if(v.grab==null&&!RM)v.spin*=.985;c.face=v.spin+(RM?0:Math.sin(t*.8)*.35);v.disc.rotation.y=v.spin}},
- reveal(v){v.fit=[3.75,4.5,2.12];const wall=new T.Mesh(new T.PlaneGeometry(20,20),new T.ShadowMaterial({color:"#04241F",opacity:.36}));wall.position.z=-.75;wall.receiveShadow=true;v.s.add(wall);
-  const a=card(v.painting),rp=!RM&&v.replay,b=card(v.print,rp&&rp.canvas);let odd=0;b.visible=false;v.s.add(a,b);const c=person(v.people[0]);c.mood="shifty";c.g.scale.setScalar(.78);c.g.position.set(0,0,.9);v.add(c);const con=confetti(v.s,110);
-  const st=new T.Mesh(new T.PlaneGeometry(1.5,.47),new T.MeshBasicMaterial({map:stampTex(v.fake?"Fake":"Genuine",v.fake?"#FF6B52":"#FFC928"),transparent:true,toneMapped:false}));st.rotation.z=.17;st.position.set(0,-.35,.1);st.visible=false;a.add(st);let t0=null,hit=false;
-  v.go=()=>{if(t0==null){t0=now-(RM?9:0);if(!RM)Sfx.roll(1.25)}};if(v.done)v.go();
-  v.tick=t=>{const in_=RM?1:back(t/.6);let x=0,y=3.05-(1-in_)*-2.6,ry=RM?0:Math.sin(t*1.3)*.06,rz=RM?0:Math.sin(t*.9)*.015,s=1.32;
-   if(t0!=null){const e0=t-t0,e=e0-.8,sh=clamp(e0/1.35)*(e0<1.35?1:0);if(e>.55&&!v.fl){v.fl=1;if(!RM)Sfx.flip()}
-    if(rp&&e>2.7&&(odd^=1)){const k=((e-2.7)%5.2)/3.4;if(rp.at(k)){b.face.material.map.needsUpdate=true;if(e<6.2)Sfx.brush(9,"Round")}}rz+=Math.sin(e*62)*.045*sh;x+=Math.sin(e*71)*.03*sh;const u=ease((e-.55)/1.0);s=lerp(1.32,1,u);x-=.93*u;y+=.12*u;ry=ry*(1-u*.6)+u*PI*2;b.visible=e>.95;
-    if(b.visible){const w=back((e-.95)/.75);b.position.set(.93*w,y,-.1);b.rotation.set(0,RM?0:(1-clamp(w))*-2.2+Math.sin(t*1.2)*.05,0);b.scale.setScalar(lerp(.6,1,clamp(w)))}
-    const k=(e-1.72)/.17;if(k>0){st.visible=true;const z=1-out(k);st.scale.setScalar(1+z*2.2);st.position.z=.1+z*1.6;if(k>=1){if(!hit){hit=true;Sfx.thud();setTimeout(()=>v.happy?Sfx.win():Sfx.sad(),260);c.mood=v.happy?"cheer":"sad";if(v.happy&&!RM)con.fire(t,-.6,3)}const d=e-1.89;a.position.z;x+=Math.sin(d*50)*.05*Math.exp(-d*9);rz+=Math.sin(d*44)*.05*Math.exp(-d*8)}}}
-   a.position.set(x,y,0);a.rotation.set(0,ry,rz);a.scale.setScalar(s);con.tick(t)}},
  podium(v){const n=v.people.length;v.fit=[Math.max(3.4,n*1.45+.5),4.75,2.18];const at=n===1?[0]:n===2?[-.72,.72]:[0,-1.42,1.42],hs=[1.25,.78,.42],cs=["#FFC928","#D5DCE1","#E08A4B"];
   const con=confetti(v.s,130,true);v.people.forEach((p,i)=>{const r=v.ranks[i],h=hs[r],bl=M(box(1.34,h,1.2,.07),mat(cs[r],{r:.5}),at[i],h/2,0);v.s.add(bl);const c=person(p);c.g.position.x=at[i];c.mood=r===0?"cheer":"proud";c.h=h;c.bl=bl;c.dl=.25+(2-r)*.38;v.add(c)});
   v.tick=t=>{v.chars.forEach(c=>{const u=RM?1:out((t-c.dl)/.5);c.bl.scale.y=Math.max(.001,u);c.bl.position.y=c.h*u/2;const d=RM?1:clamp((t-c.dl-.3)/.45);c.baseY=c.h*u+(1-d*d)*3.6;c.g.visible=d>0;if(d>=1&&!c.in){c.in=1;c.hop=t-.54}});if(t>1.3&&!v.f&&!RM){v.f=1;Sfx.win();con.fire(t)}con.tick(t)}}
@@ -388,7 +383,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="2.3";
+const VERSION="2.7";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -608,7 +603,7 @@ function face(p){const u=Stage.photo(p);return u?`<img class="av" src="${u}" alt
 const CAST=[["Tube","Beret","None",0],["Pot","None","Moustache",2],["Pencil","None","Glasses",1],["Sponge","Party","None",3],["Palette","Topper","Eyepatch",4]].map(a=>({body:a[0],hat:a[1],extra:a[2],col:COLS[a[3]]}));
 
 /* ---------- state ---------- */
-let own=store.get("words",[]),people=store.get("people",[]), opts=Object.assign({on:[],rounds:3,time:60,level:"medium",memory:false,vote:"quick",cat:"Mixed",imps:1,clue:true},store.get("opts",{}));
+let own=store.get("words",[]),people=store.get("people",[]), opts=Object.assign({on:[],rounds:3,time:60,level:"medium",memory:false,print:"faint",vote:"quick",cat:"Mixed",imps:1,clue:true},store.get("opts",{}));
 let G=null, setupMode="fake", draft=null, timer=null, votes=new Set();
 {const b=store.get("board",{});people.forEach(p=>p.wins??=Object.values(b).reduce((t,w)=>t+(w[p.id]?w[p.id].wins:0),0));people.forEach(p=>loadFace(p.photo))}
 const OURS="Our words",wordsIn=c=>c===OURS?own:WORDS[c],least=m=>m==="imp"?3:2,aided=p=>p.help==="On",inc=(p,k,n=1)=>{p.st=p.st||{};p.st[k]=(p.st[k]||0)+n};
@@ -654,13 +649,14 @@ function setup(){
  <h2>${f?"Spot the fake":ch?"Pass it on":"Find the impostor"}</h2>
  <div class="set"><h3>Who's playing?</h3><p class="soft small">Tap a painter to add or drop them. Up to 6.</p>
  <div class="people">${people.map(p=>{const on=opts.on.includes(p.id);return `<div class="person ${on?"on":""}"><button data-a="toggle" data-v="${p.id}" aria-pressed="${on}">${face(p)}<span class="nm">${esc(p.name)}</span></button><button class="link" data-a="edit" data-v="${p.id}">Change</button></div>`}).join("")}<button class="addp" data-a="new">Add painter</button></div></div>
- ${f?`<div class="set"><h3>Fakes</h3>${seg("level",[["easy","Obvious"],["medium","Tricky"],["hard","Sneaky"]])}<p class="soft small">${{easy:"Any lookalike, and the old print shows through clearly.",medium:"Closer lookalikes, and the old print is fainter.",hard:"The closest lookalikes, and the old print barely shows."}[opts.level]}</p></div>
+ ${f?`<div class="set"><h3>Fakes</h3>${seg("level",[["easy","Obvious"],["medium","Tricky"],["hard","Sneaky"]])}<p class="soft small">${{easy:"Any lookalike, such as a bus for a boat.",medium:"A mix, leaning towards close lookalikes.",hard:"Only the closest lookalikes, such as a barn for a house."}[opts.level]}</p></div>
+ <div class="set"><h3>Old print</h3>${seg("print",[["clear","Clear"],["faint","Faint"],["hidden","Hidden"]])}<p class="soft small">${{clear:"Easy to see on finished cards, even through light paint.",faint:"Much lighter, so you have to look closely.",hidden:"Vanishes when you finish. Only the paint is left to judge."}[opts.print]}</p></div>
  <div class="set"><h3>The target</h3>${seg("memory",[[false,"Always on show"],[true,"Paint from memory"]])}${opts.memory?`<p class="soft small">You get five seconds to look, then paint what you remember.</p>`:""}</div>`
  :ch?"":`<div class="set"><h3>Words</h3>${seg("cat",["Mixed",...(own.length?[OURS]:[]),...Object.keys(WORDS)].map(x=>[x,x]))}</div>
  <div class="set"><h3>Tell the impostor the category?</h3>${seg("clue",[[true,"Yes"],[false,"No (harder)"]])}</div>
  ${n>=5?`<div class="set"><h3>Impostors</h3>${seg("imps",[[1,"One"],[2,"Two"]])}</div>`:""}`}
 ${f?"":`<div class="set"><h3>Your own words</h3><p class="soft small">Family names, places, in-jokes. They join the mix and stay on this phone.</p><div class="own"><input type="text" id="ow" maxlength="24" data-enter="addword" placeholder="Add a word" aria-label="Add a word" autocomplete="off"><button class="btn" data-a="addword">Add</button></div>${own.length?`<div class="seg chips">${own.map(w=>`<button data-a="rmword" data-v="${esc(w)}" aria-label="Remove ${esc(w)}">${esc(w)} <span aria-hidden="true">\u00d7</span></button>`).join("")}</div>`:""}</div>`}
- ${ch?"":`<div class="set"><h3>Voting</h3>${seg("vote",[["quick","Out loud (quick)"],["secret","Pass the phone"]])}</div>`}
+ ${ch?"":`<div class="set"><h3>Voting</h3>${seg("vote",[["quick","All on one page"],["secret","Pass the phone"]])}</div>`}
  <div class="set"><h3>Painting time</h3>${seg("time",[[45,"45 sec"],[60,"60 sec"],[90,"90 sec"],[0,"No limit"]])}</div>
  ${ch?"":`<div class="set"><h3>Rounds</h3>${seg("rounds",[[1,"1"],[2,"2"],[3,"3"],[5,"5"]])}</div>`}
  <button class="btn" data-a="start" ${n<min?"disabled":""}>${n<min?`Add ${min-n} more painter${min-n>1?"s":""}`:`Start with ${n} painters`}</button>`);
@@ -689,11 +685,11 @@ function editor(){
 /* ---------- match ---------- */
 function start(){
  const ps=playing().map(p=>({...p,score:0,st:{}}));
- G={mode:setupMode,players:ps,round:0,rounds:setupMode==="chain"?1:opts.rounds,time:opts.time,level:opts.level,memory:opts.memory,quick:opts.vote==="quick",cat:opts.cat,clue:opts.clue,imps:ps.length>=5?opts.imps:1,used:[]};
+ G={mode:setupMode,players:ps,round:0,rounds:setupMode==="chain"?1:opts.rounds,time:opts.time,level:opts.level,memory:opts.memory,print:opts.print,quick:opts.vote==="quick",cat:opts.cat,clue:opts.clue,imps:ps.length>=5?opts.imps:1,used:[]};
  nextRound();
 }
 function nextRound(){
- G.round++;G.order=shuffle(G.players.map(p=>p.id));G.cards={};G.strokes={};G.votes={};G.turn=0;G.gain={};
+ G.round++;G.order=shuffle(G.players.map(p=>p.id));G.cards={};G.strokes={};G.votes={};G.voter=null;G.turn=0;G.gain={};
  G.players.forEach(p=>G.gain[p.id]=0);
  if(G.mode==="chain"){
   const all=shuffle([...Object.values(WORDS).flat(),...PICS.flatMap(g=>Object.keys(g))]);
@@ -730,7 +726,7 @@ function role(){
   show(`${gameBar()}<div class="stage"><div class="role">${d.fake?"Yours is a fake":"Yours is genuine"}</div>
   <div class="pair"><figure>${mem?`<div class="card q">?</div>`:`<img class="card" src="${picURL(G.target)}" alt="Target: ${G.target}">`}<figcaption>Target: ${G.target}</figcaption></figure>
   <figure><img class="card" src="${picURL(d.name,d.print)}" alt="Your printed card"><figcaption>Your card: ${d.name}</figcaption></figure></div>
-  <p>${d.fake?`Paint over the ${d.name} until it passes for the ${G.target}. The old print shows through light paint, so dark colours hide it best.`:`Your print has bits missing and a stray mark. Tidy it up so it looks like the ${G.target} and nobody doubts you.`}</p></div>
+  <p>${d.fake?`Paint over the ${d.name} until it passes for the ${G.target}. ${G.print==="hidden"?"The print vanishes when you finish, so only your paint will show.":"The old print shows through light paint, so dark colours hide it best."}`:`Your print has bits missing and a stray mark. ${G.print==="hidden"?`It vanishes when you finish, so paint every line of the ${G.target} you want people to see.`:`Tidy it up so it looks like the ${G.target} and nobody doubts you.`}`}</p></div>
   <button class="btn" data-a="${mem?"peek":"paint"}">${mem?`Look for ${aided(p)?"ten":"five"} seconds`:"Start painting"}</button>`);
  }else{
   const imp=G.impIds.includes(p.id),prev=G.order.slice(0,G.turn);
@@ -741,7 +737,7 @@ function role(){
  }
 }
 function wall(ids,o={}){
- return `<div class="wallg ${ids.length===1?"one":ids.length===2||ids.length===4?"two":""}">${ids.map((id,i)=>`<button class="piece" style="--i:${i}" data-a="${o.act||"zoom"}" data-v="${id}" ${o.act?'aria-pressed="false"':""}><img class="card" src="${G.cards[id]}" alt="${esc(P(id).name)}'s card"><span class="nm">${esc(P(id).name)}</span></button>`).join("")}</div>`;
+ return `<div class="wallg ${ids.length===1?"one":ids.length===2||ids.length===4?"two":""}">${ids.map((id,i)=>`<button class="piece" style="--i:${i}" data-a="${o.act||"zoom"}" data-v="${id}" ${o.mine===id?"disabled":""} ${o.act?'aria-pressed="false"':""}><img class="card" src="${G.cards[id]}" alt="${esc(P(id).name)}'s card"><span class="nm">${esc(P(id).name)}</span></button>`).join("")}</div>`;
 }
 
 /* ---------- brush engine ---------- */
@@ -762,8 +758,9 @@ function dab(x,brush,col,size,a,b){
    const cx=px+Math.cos(t)*q,cy=py+Math.sin(t)*q;x.rect(cx-s,cy-s,s*2,s*2)}}
  x.fill();
 }
-const BLEED={easy:.3,medium:.18,hard:.1};
-const bleed=id=>aided(P(id))?.08:BLEED[G.level]||.2;
+// [bare lines, lines under paint]
+const PRINT={clear:[1,.3],faint:[.36,.09],hidden:[.36,0]},inkOf=()=>PRINT[G.print]||PRINT.clear;
+const bleed=id=>Math.min(aided(P(id))?.06:1,inkOf()[1]);
 let studio=null;
 function peek(){
  const p=P(G.order[G.turn]);
@@ -772,7 +769,7 @@ function peek(){
 }
 function paint(){
  const p=P(G.order[G.turn]),chain=G.mode==="chain",link=chain&&G.chain[G.chain.length-1],fake=G.mode==="fake",d=fake?G.deal[p.id]:null,imp=!fake&&!chain&&G.impIds.includes(p.id),prev=fake||chain?[]:G.order.slice(0,G.turn);
- show(`<div class="ptop">${fake&&!G.memory?`<img src="${picURL(G.target)}" alt="Target">`:""}<div class="t"><b>${fake?cap(G.target):chain?esc(cap(link.text)):imp?"Impostor":esc(cap(G.word))}</b><span class="soft small">${fake?(d.fake?`Hide the ${d.name}`:"Finish the picture"):chain?"No letters or numbers":imp?"Blend in":"Don't be too obvious"}</span></div>
+ show(`<div class="ptop">${fake&&!G.memory?`<img src="${picURL(G.target)}" alt="Target">`:""}<div class="t"><b>${fake?cap(G.target):chain?esc(cap(link.text)):imp?"Impostor":esc(cap(G.word))}</b><span class="soft small">${fake?(d.fake?G.print==="hidden"?"The print will vanish":`Hide the ${d.name}`:G.print==="hidden"?"Paint every line":"Finish the picture"):chain?"No letters or numbers":imp?"Blend in":"Don't be too obvious"}</span></div>
  ${prev.length?`<div class="strip">${prev.map(id=>`<button data-a="zoom" data-v="${id}"><img src="${G.cards[id]}" alt="${esc(P(id).name)}'s card"></button>`).join("")}</div>`:""}<div class="clock" id="clk" role="timer"></div></div>
  <div class="easel"><canvas id="cv" width="${W}" height="${H}" aria-label="Your card. Drag to paint."></canvas></div>
  <div class="tools"><div class="pal">${Object.keys(K).map(k=>`<button data-a="col" data-v="${k}" aria-label="${k==="light"?"light blue":k}" class="${k==="ink"?"on":""}" style="background:${K[k]}"></button>`).join("")}</div>
@@ -780,10 +777,10 @@ function paint(){
  const cv=$("#cv"),x=cv.getContext("2d"),layer=mk(),lx=layer.getContext("2d",{willReadFrequently:true}),ghost=mk();
  if(fake)drawPic(ghost.getContext("2d"),d.name,d.print);
  const S=studio={col:K.ink,size:34,hist:[],rec:[],lx,
-  draw(){x.globalAlpha=1;x.fillStyle="#FFFDF5";x.fillRect(0,0,W,H);if(fake)x.drawImage(ghost,0,0);x.drawImage(layer,0,0);
-   if(fake){x.globalAlpha=bleed(p.id);x.globalCompositeOperation="multiply";x.drawImage(ghost,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1}},
+  draw(){x.globalAlpha=1;x.fillStyle="#FFFDF5";x.fillRect(0,0,W,H);if(fake&&!S.bare){x.globalAlpha=inkOf()[0];x.drawImage(ghost,0,0);x.globalAlpha=1}x.drawImage(layer,0,0);
+   if(fake&&!S.bare){x.globalAlpha=bleed(p.id);x.globalCompositeOperation="multiply";x.drawImage(ghost,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1}},
   sync(){$("#undo").disabled=$("#done").disabled=!S.hist.length},
-  finish(){if(S.over)return;S.over=true;clearInterval(timer);G.strokes[p.id]=S.rec;if(chain)G.chain.push({by:p.id,type:"art"});S.draw();G.cards[p.id]=cv.toDataURL("image/jpeg",.82);studio=null;wipe(p.col,advance)}};
+  finish(){if(S.over)return;S.over=true;clearInterval(timer);G.strokes[p.id]=S.rec;if(chain)G.chain.push({by:p.id,type:"art"});S.bare=fake&&G.print==="hidden";S.draw();G.cards[p.id]=cv.toDataURL("image/jpeg",.82);studio=null;wipe(p.col,advance)}};
  S.draw();
  let id=null,last=null,raf=0;
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
@@ -801,7 +798,7 @@ function replay(id){
  const f=G.mode==="fake",d=f&&G.deal[id],w=W/2,h=H/2,c=mk(w,h),x=c.getContext("2d"),l=mk(w,h),lx=l.getContext("2d"),g=mk(w,h);lx.scale(.5,.5);
  if(f){const gx=g.getContext("2d");gx.scale(.5,.5);drawPic(gx,d.name,d.print)}
  const segs=[];(G.strokes&&G.strokes[id]||[]).forEach(s=>{for(let i=0;i<s.p.length;i+=2){const b=[s.p[i],s.p[i+1]];segs.push([s,i?[s.p[i-2],s.p[i-1]]:b,b])}});
- let n=0;const comp=()=>{x.globalAlpha=1;x.fillStyle="#FFFDF5";x.fillRect(0,0,w,h);if(f)x.drawImage(g,0,0);x.drawImage(l,0,0);if(f){x.globalAlpha=bleed(id);x.globalCompositeOperation="multiply";x.drawImage(g,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1}};
+ let n=0;const comp=()=>{x.globalAlpha=1;x.fillStyle="#FFFDF5";x.fillRect(0,0,w,h);if(f){x.globalAlpha=Math.max(.55,inkOf()[0]);x.drawImage(g,0,0);x.globalAlpha=1}x.drawImage(l,0,0);if(f){x.globalAlpha=bleed(id);x.globalCompositeOperation="multiply";x.drawImage(g,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1}};
  comp();return{canvas:c,at(k){const to=Math.round(Math.min(1,Math.max(0,k))*segs.length);if(to===n)return false;if(to<n){lx.clearRect(0,0,W,H);n=0}for(;n<to;n++){const[s,a,b]=segs[n];dab(lx,s.b,s.c,s.s,a,b)}comp();return true}}
 }
 function advance(){
@@ -813,63 +810,76 @@ function advance(){
  G.fresh=true;reveal0();
 }
 function gallery(){
+ if(G.quick)return ballot();
  keep();const f=G.mode==="fake";
  show(`${gameBar()}<h2>${f?"Who's lying?":"Who's the impostor?"}</h2><p>${f?`Every card claims to be the ${G.target}. There could be no fakes, or nothing but fakes. Tap a card for a closer look, then argue it out.`:`Everyone, explain your painting without saying the word. Tap a card for a closer look.`}</p>
  ${wall(G.order)}
  <div class="grow"></div><button class="btn" data-a="tovote">Start voting</button>`,"wide");
 }
 function vote(){
- const me=G.order[G.turn],others=G.order.filter(i=>i!==me),f=G.mode==="fake";votes=new Set();
- show(`${gameBar()}<h2>${f?"Tap the fakes":"Tap the impostor"}</h2><p class="soft">${f?"2 points for each fake you catch. Lose 1 for accusing a genuine card.":G.impIds.length>1?"There are two impostors. Pick the one you're surest of.":"Pick one painter."}</p>${wall(others,{act:"pick"})}<div class="grow"></div>
+ const me=G.order[G.turn],f=G.mode==="fake";votes=new Set();
+ show(`${gameBar()}<h2>${f?"Tap the fakes":"Tap the impostor"}</h2><p class="soft">${f?"2 points for each fake you catch. Lose 1 for accusing a genuine card.":G.impIds.length>1?"There are two impostors. Pick the one you're surest of.":"Pick one painter."}</p>${wall(G.order,{act:"pick",mine:me})}<div class="grow"></div>
  <button class="btn" data-a="lock" id="lock" ${f?"":"disabled"}>${f?"They're all genuine":"Lock in my vote"}</button>`,"wide");
-}
-function countIn(word,then){
- const o=document.createElement("div");o.className="count";document.body.append(o);wiping=true;
- ["3","2","1",word].forEach((t,i)=>setTimeout(()=>{o.innerHTML=`<b class="${i===3?"w":""}">${t}</b>`;Sfx.beep(i===3)},i*700));
- setTimeout(()=>{o.remove();wiping=false;then()},3100);
-}
-function poll(){ // impostor, out loud: one person enters who pointed at whom
- keep();const all=G.order.every(v=>(G.votes[v]||[]).length);
- show(`${gameBar()}<h2>Who pointed at whom?</h2><p class="soft">For each painter, tap the one they pointed at.</p>
- <div class="list">${G.order.map((v,i)=>`<div class="point" style="--i:${i}"><span class="nm">${esc(P(v).name)}</span>${G.order.filter(t=>t!==v).map(t=>`<button data-a="aim" data-k="${v}" data-v="${t}" class="${(G.votes[v]||[])[0]===t?"on":""}" aria-pressed="${(G.votes[v]||[])[0]===t}" aria-label="${esc(P(v).name)} pointed at ${esc(P(t).name)}">${face(P(t))}<small>${esc(P(t).name)}</small></button>`).join("")}</div>`).join("")}</div>
- <div class="grow"></div><button class="btn" data-a="aimed" id="aimed" ${all?"":"disabled"}>Lock in the votes</button>`);
 }
 const scoreCard=c=>G.order.forEach(v=>{if(v===c)return;const acc=G.votes[v].includes(c),fk=G.deal[c].fake;if(acc)G.gain[v]+=fk?2:aided(P(v))?0:-1;else if(fk)G.gain[c]+=1;if(fk){inc(P(v),acc?"caught":"missed");if(!acc)inc(P(c),"fooled")}else if(acc)inc(P(c),"framed")});
 function reveal0(){
  const f=G.mode==="fake",ids=G.order;
  if(G.fresh){G.fresh=false;
-  if(f){if(G.quick)ids.forEach(v=>G.votes[v]=[]);else ids.forEach(scoreCard)}
+  if(f)ids.forEach(scoreCard)
   else{const n={};ids.forEach(v=>{const t=G.votes[v][0];n[t]=(n[t]||0)+1;if(!G.impIds.includes(v)&&G.impIds.includes(t)){G.gain[v]+=2;inc(P(v),"spotted")}if(!G.impIds.includes(t))inc(P(t),"suspect")});
    const top=Math.max(...Object.values(n)),lead=Object.keys(n).filter(k=>n[k]===top);G.exposed=lead.length===1?lead[0]:null;G.tally=n;
    G.impIds.forEach(i=>{if(i!==G.exposed){G.gain[i]+=3;inc(P(i),"escaped")}})}
-  G.step="reveal";G.turn=0;G.open=G.polled=false}
- keep();f?revealFake():revealImp();
+  G.step="reveal";G.turn=0}
+ if(f){G.step="reveal";return results()}
+ answersImp();
 }
 const names=l=>l.length?l.map(i=>esc(P(i).name)).join(l.length===2?" and ":", "):"";
-function revealFake(){
- const id=G.order[G.turn],d=G.deal[id],p=P(id),acc=G.order.filter(v=>v!==id&&G.votes[v].includes(id)),miss=G.order.filter(v=>v!==id&&!G.votes[v].includes(id));
- const asking=G.quick&&!G.open&&!G.polled,picking=G.quick&&!G.open&&G.polled,said=asking?"On the count, thumbs up if it's genuine or thumbs down if it's a fake.":picking?"Who said it's a fake?":acc.length?`${names(acc)} said it's a fake.`:"Nobody doubted it.",
-  told=d.fake?`Fake: the print was ${/^[aeiou]/.test(d.name)?"an":"a"} ${d.name}. ${miss.length?`Fooled ${names(miss)}.`:"Fooled nobody."}`:acc.length?`Genuine. ${names(acc)} accused an honest painter.`:"Genuine, and everyone got it right.";
- show(`${gameBar()}<h2 class="mid">${esc(p.name)}'s card</h2><div class="v3"></div><p class="mid two ${G.open?"late":""}">${G.open?told:said}</p>${picking?`<div class="jury">${G.order.filter(v=>v!==id).map(v=>`<button data-a="thumb" data-v="${v}" aria-pressed="${acc.includes(v)}" class="${acc.includes(v)?"on":""}">${face(P(v))}<small>${esc(P(v).name)}</small></button>`).join("")}</div>`:""}${asking?`<button class="btn" data-a="countin">Count us in</button>`:G.open?`<button class="btn" data-a="nextcard">${G.turn<G.order.length-1?"Next card":"See the scores"}</button>`:`<button class="btn" data-a="open">Reveal the truth</button>`}`,"fit",
-  {type:"reveal",key:`r${G.round}${id}`,people:[p],painting:G.cards[id],replay:replay(id),print:picURL(d.name,d.print),fake:d.fake,happy:d.fake?miss.length>0:!acc.length,go:!!G.open});
+function ballot(){ // pick a voter along the top, then tap paintings
+ const f=G.mode==="fake",n=G.order.length;G.order.forEach(v=>G.votes[v]=G.votes[v]||[]);G.voter=G.voter||G.players[0].id;keep();
+ show(`${gameBar()}<h2>${f?"Who's lying?":"Who's the impostor?"}</h2><p class="hint">${f?`They all claim to be the ${G.target}. Tap a voter, then every painting they think is fake.`:"Explain your paintings without saying the word. Tap a voter, then the painting they suspect."}</p>
+ <div class="voters">${G.players.map(v=>`<button data-a="who" data-v="${v.id}">${face(v)}<small>${esc(v.name)}</small><em></em></button>`).join("")}</div>
+ <div class="hang" style="--c:${n<4?n:n<5?2:3};--r:${n<4?1:2}">${G.order.map((c,i)=>`<div class="piece" style="--i:${i}"><div class="fr"><button class="hit" data-a="call" data-v="${c}"><img class="card" src="${G.cards[c]}" alt=""></button><span class="by"></span></div><div class="cap"><span class="nm">${esc(P(c).name)}</span><button class="look1" data-a="zoom" data-v="${c}" aria-label="Look closer at ${esc(P(c).name)}'s painting"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.500"/><path d="M15 15l6 6"/></svg></button></div></div>`).join("")}</div>
+ <div class="grow"></div><button class="btn" data-a="tally" id="tally"></button>`,"wide tight");sync();
 }
-function revealImp(){
- const ex=G.exposed,hit=ex&&G.impIds.includes(ex);
- if(!G.open)return show(`${gameBar()}<div class="stage">${ex?`<div class="v3"></div>`:""}<h2>${ex?`${esc(P(ex).name)} got the most votes`:"The vote is tied"}</h2><p>${ex?"But were you right?":"So nobody gets exposed."}</p></div><button class="btn" data-a="open">Reveal the impostor</button>`,"fit",{type:"hero",key:"x"+G.round,mood:"shifty",people:ex?[P(ex)]:[]});
- if(hit&&!G.guess){
-  if(!G.choices){G.choices=shuffle([G.word,...[...shuffle(wordsIn(G.catNow).filter(w=>w!==G.word)),...shuffle(Object.values(WORDS).flat().filter(w=>w!==G.word))].slice(0,5)]);keep()}
-  return show(`${gameBar()}<div class="stage"><div class="v3"></div><h2>${esc(P(ex).name)} is ${G.impIds.length>1?"an":"the"} impostor</h2><p>${esc(P(ex).name)}, you can still steal 2 points. What was the word?</p><div class="seg">${G.choices.map(w=>`<button data-a="guess" data-v="${esc(w)}" style="flex-basis:40%">${esc(cap(w))}</button>`).join("")}</div></div>`,"fit",{type:"hero",key:"x"+G.round,mood:"shifty",people:[P(ex)]})}
- show(`${gameBar()}<div class="stage"><div class="v3"></div>
- <h2>${hit?(G.guess===G.word?`${esc(P(ex).name)} guessed it`:`${esc(P(ex).name)} guessed wrong`):`${names(G.impIds)} got away with it`}</h2>
- <p>${hit&&G.impIds.length>1?`The other impostor was ${names(G.impIds.filter(i=>i!==ex))}. `:!hit?`${names(G.impIds)} ${G.impIds.length>1?"were the impostors":"was the impostor"}. `:""}The secret word was <b>${esc(G.word)}</b>.</p></div>
- <button class="btn" data-a="scores">See the scores</button>`,"fit",{type:"hero",key:"y"+G.round,mood:hit&&G.guess!==G.word?"sad":"cheer",party:!hit||G.guess===G.word,people:G.impIds.map(P)});
+function sync(){
+ const f=G.mode==="fake",me=G.voter;
+ document.querySelectorAll("[data-a=who]").forEach(b=>{const k=G.votes[b.dataset.v].length,on=b.dataset.v===me;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.querySelector("em").textContent=k?(f?k:"\u2713"):""});
+ document.querySelectorAll(".hit").forEach(b=>{const c=b.dataset.v,on=G.votes[me].includes(c),own=c===me,fr=b.parentNode;b.disabled=own;fr.classList.toggle("on",on);fr.classList.toggle("mine",own);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",own?`${P(c).name}'s own painting`:`${P(me).name} picks ${P(c).name}'s painting`);
+  fr.parentNode.querySelector(".by").innerHTML=G.order.filter(v=>G.votes[v].includes(c)).map(v=>face(P(v))).join("")});
+ const b=$("#tally"),w=f?[]:G.order.filter(v=>!G.votes[v].length);b.disabled=!!w.length;b.textContent=w.length>2?`${w.length} people still to vote`:w.length?`Waiting for ${w.map(i=>P(i).name).join(" and ")}`:"Show the answers";
 }
+function results(){
+ const first=G.step!=="result";if(first){G.players.forEach(p=>p.score+=G.gain[p.id]);G.step="result"}
+ keep();const end=G.round>=G.rounds;
+ show(`${gameBar()}<h2>The answers</h2><p class="soft">The target was the ${G.target}. Tap a card to watch it being painted.</p>
+ <div class="wallg answers ${G.order.length===2||G.order.length===4?"two":""}">${G.order.map((c,i)=>{const d=G.deal[c],o=G.order.filter(v=>v!==c),acc=o.filter(v=>G.votes[v].includes(c)),miss=o.filter(v=>!acc.includes(v));
+  return`<button class="piece" style="--i:${i}" data-a="zoom" data-v="${c}"><span class="fr"><img class="card" src="${G.cards[c]}" alt=""><span class="stamp ${d.fake?"":"ok"}">${d.fake?"Fake":"Genuine"}</span></span><span class="nm">${esc(P(c).name)}</span><small>${d.fake?`Really a ${d.name}. ${miss.length?`Fooled ${names(miss)}.`:"Fooled nobody."}`.replace(/a ([aeiou])/,"an $1"):acc.length?`Doubted by ${names(acc)}.`:"Trusted by everyone."}</small></button>`}).join("")}</div>
+ <h3>Scores</h3>${scoreList()}<div class="grow"></div>
+ <button class="btn" data-a="${end?"scores":"next"}">${end?"See the winner":"Next round"}</button>${end?"":`<button class="link" data-a="share">Save this round's paintings</button>`}`,"wide");
+ if(first)G.order.forEach((c,i)=>setTimeout(()=>{if(G&&G.step==="result")Sfx.thud()},calm?0:650+i*170));
+ countUp();buildWall().catch(()=>{});
+}
+function answersImp(){
+ const ex=G.exposed,hit=ex&&G.impIds.includes(ex),ask=hit&&!G.guess,first=!ask&&G.step!=="result",two=G.impIds.length>1,after=hit&&!ask;
+ if(ask&&!G.choices)G.choices=shuffle([G.word,...[...shuffle(wordsIn(G.catNow).filter(w=>w!==G.word)),...shuffle(Object.values(WORDS).flat().filter(w=>w!==G.word))].slice(0,5)]);
+ if(first){G.players.forEach(p=>p.score+=G.gain[p.id]);G.step="result"}
+ keep();const end=G.round>=G.rounds,n=ex?esc(P(ex).name):"",free=G.impIds.filter(i=>i!==ex),won=G.guess===G.word;
+ const head=ask?`${n} is ${two?"an":"the"} impostor!`:hit?(won?`${n} stole the word`:`${n} got caught`):`${names(free)} got away with it`;
+ const why=hit?(won?`Caught, but guessed <b>${esc(G.word)}</b> for 2 points.`:`Guessed ${esc(G.guess)}, but the word was <b>${esc(G.word)}</b>.`)+(free.length?` ${names(free)} got away with it.`:""):`${ex?`${n} got the most votes, but was innocent.`:"The vote was tied, so nobody was exposed."} The word was <b>${esc(G.word)}</b>.`;
+ show(`${gameBar()}<h2>${head}</h2>${ask?`<p>${n}, you can still steal 2 points. What was the word?</p><div class="seg">${G.choices.map(w=>`<button data-a="guess" data-v="${esc(w)}" style="flex-basis:40%">${esc(cap(w))}</button>`).join("")}</div>`:`<p>${why}</p>`}
+ <div class="wallg answers ${after?"still":""} ${G.order.length===4?"two":""}">${G.order.map((c,i)=>{const by=G.order.filter(v=>G.votes[v][0]===c),bad=G.impIds.includes(c);return`<button class="piece" style="--i:${i}" data-a="zoom" data-v="${c}"><span class="fr"><img class="card" src="${G.cards[c]}" alt="">${bad?`<span class="stamp">Impostor</span>`:""}</span><span class="nm">${esc(P(c).name)}</span><small>${by.length?`Picked by ${names(by)}`:"Nobody picked them"}</small></button>`}).join("")}</div>
+ ${ask?"":`<h3>Scores</h3>${scoreList()}<div class="grow"></div><button class="btn" data-a="${end?"scores":"next"}">${end?"See the winner":"Next round"}</button>${end?"":`<button class="link" data-a="share">Save this round's paintings</button>`}`}`,"wide");
+ if(!after&&(ask||first))setTimeout(()=>Sfx.thud(),calm?0:900);
+ if(first)setTimeout(()=>hit&&!won?Sfx.sad():Sfx.win(),after?80:1250);
+ if(!ask){countUp();buildWall().catch(()=>{})}
+}
+const scoreList=()=>`<div class="list">${[...G.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div style="--i:${i}" class="row">${face(p)}<span class="nm">${esc(p.name)}</span><i>${G.gain[p.id]>0?"+":""}${G.gain[p.id]||""}</i><b data-from="${p.score-G.gain[p.id]}" data-to="${p.score}">${p.score}</b></div>`).join("")}</div>`;
 const AWARDS=[["fooled","Best liar",n=>`fooled people ${times(n)}`],["caught","Sharpest eye",n=>`caught ${n} fake${n>1?"s":""}`],["escaped","Smoothest impostor",n=>`got away ${times(n)}`],["spotted","Best detective",n=>`spotted an impostor ${times(n)}`],["missed","Most gullible",n=>`fell for ${n} fake${n>1?"s":""}`],["framed","Most wrongly accused",n=>`was doubted ${times(n)} while honest`],["suspect","Shiftiest innocent",n=>`was accused ${times(n)}`]];
 const times=n=>n===1?"once":n===2?"twice":n+" times";
 function awards(){ // up to three, shared around where there's a tie
  const had=[];return AWARDS.flatMap(([k,t,f])=>{const best=Math.max(0,...G.players.map(p=>(p.st||{})[k]||0));if(!best||had.length>=3)return[];const c=G.players.filter(p=>(p.st||{})[k]===best),w=c.find(p=>!had.includes(p.id))||c[0];had.push(w.id);return[{p:w,t,d:f(best)}]})}
 function scores(){
- if(G.step!=="scores"){G.players.forEach(p=>p.score+=G.gain[p.id]);G.step="scores";G.choices=null}
+ if(G.step==="result")G.step="scores";if(G.step!=="scores"){G.players.forEach(p=>p.score+=G.gain[p.id]);G.step="scores";G.choices=null}
  keep();const end=G.round>=G.rounds,s=[...G.players].sort((a,b)=>b.score-a.score),top=s[0].score,win=s.filter(p=>p.score===top);
  if(end&&!G.banked){G.banked=true;const b=store.get("board",{}),k=weekKey(),w=b[k]||(b[k]={}),second=(s.find(p=>p.score<top)||{}).score;
   s.forEach(p=>{const e=w[p.id]||(w[p.id]={pts:0,wins:0});e.p={name:p.name,body:p.body,col:p.col,hat:p.hat,extra:p.extra};
@@ -944,7 +954,7 @@ function board(){
  ${old.length?`<p>Last week's champion: <b>${old.filter(r=>r.pts===old[0].pts).map(r=>esc(r.p.name)).join(" and ")}</b></p>`:""}`);
 }
 function ask(title,body,yes,act){dlg.innerHTML=`<h2>${title}</h2><p>${body}</p><button class="btn" data-a="${act}">${yes}</button><button class="btn alt" data-a="close">Cancel</button>`;dlg.showModal()}
-const HELP=`<h2>How to play</h2><h3>Spot the fake</h3><p>Everyone gets a card with part of a picture printed on it. A genuine card matches the target. A fake has a lookalike, such as a bear instead of a cat.</p><p>Paint yours in secret so it looks like the target. The old print shows through light paint. Every card has a stray line, so a mess proves nothing. Then lay out the cards, argue, and vote.</p><p>Catch a fake: 2 points. Accuse a genuine card: lose 1. Your fake earns 1 for each player it fools.</p>
+const HELP=`<h2>How to play</h2><h3>Spot the fake</h3><p>Everyone gets a card with part of a picture printed on it. A genuine card matches the target. A fake has a lookalike, such as a bear instead of a cat.</p><p>Paint yours in secret so it looks like the target. Unless you set it to Hidden, the old print can show through. Every card has a stray line, so a mess proves nothing. Then lay out the cards, argue, and vote.</p><p>Catch a fake: 2 points. Accuse a genuine card: lose 1. Your fake earns 1 for each player it fools.</p>
 <h3>Find the impostor</h3><p>Everyone but the impostor sees a secret word. Take turns painting it, seeing the cards before yours. Then vote.</p><p>Vote for an impostor: 2 points. Impostor not exposed: 3 points. An exposed impostor can still earn 2 by guessing the word.</p><h3>Pass it on</h3><p>One player paints a word. The next guesses what it is, the next paints that guess, and so on. Then watch the whole chain back. Nobody loses.</p><button class="btn" data-a="close">Got it</button>`;
 
 /* ---------- actions ---------- */
@@ -962,24 +972,23 @@ const A={
  del(){ask(`Remove ${esc(draft.name)}?`,"Their leaderboard points stay until the week ends.","Remove painter","del2")},
  del2(){dlg.close();people=people.filter(p=>p.id!==draft.id);opts.on=opts.on.filter(i=>i!==draft.id);save();draft=null;people.length?setup():home()},
  start(){if(document.activeElement)document.activeElement.blur();wipe("#FFC928",start)},again(){setupMode=G.mode;opts.on=G.players.map(p=>p.id).filter(i=>people.some(p=>p.id===i));playing().length<least(G.mode)?setup():start()},
- resume(){G=store.get("game",null);if(!G)return home();({paint:passOn,vote:passOn,poll,chain:chainShow,gallery,reveal:reveal0,scores})[G.step]()},
+ resume(){G=store.get("game",null);if(!G)return home();({paint:passOn,vote:passOn,poll:ballot,ballot,result:()=>G.mode==="fake"?results():answersImp(),chain:chainShow,gallery,reveal:reveal0,scores})[G.step]()},
  quit(){ask("Quit this game?","The scores from this match won't count.","Quit game","quit2")},quit2(){dlg.close();store.del("game");home()},
- role,paint,tovote(){if(!G.quick){G.step="vote";G.turn=0;return passOn()}if(G.mode==="fake"){G.turn=0;G.fresh=true;return wipe("#8CCBF2",reveal0)}countIn("Point!",()=>{G.step="poll";G.votes={};poll()})},
- countin(){countIn("Vote!",()=>{G.polled=true;keep();revealFake()})},
- thumb(v,k,el){const a=G.votes[v],id=G.order[G.turn],i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);el.classList.toggle("on",i<0);el.setAttribute("aria-pressed",i<0);keep()},
- aim(v,k,el){G.votes[k]=[v];keep();mark(el);el.parentNode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===el));$("#aimed").disabled=!G.order.every(q=>(G.votes[q]||[]).length)},
- aimed(){G.fresh=true;wipe("#8CCBF2",reveal0)},
+ role,paint,tovote(){G.step="vote";G.turn=0;passOn()},
+ who(v){G.voter=v;keep();sync()},
+ call(v){const me=G.voter,a=G.votes[me],i=a.indexOf(v);if(G.mode==="fake")i<0?a.push(v):a.splice(i,1);
+  else{G.votes[me]=i<0?[v]:[];if(i<0){const k=G.players.findIndex(p=>p.id===me),nx=[...G.players.slice(k+1),...G.players.slice(0,k)].find(p=>!G.votes[p.id].length);if(nx){sync();G.voter=nx.id;keep();return setTimeout(()=>$(".hang")&&sync(),calm?0:380)}}}
+  keep();sync()},
+ tally(){G.fresh=true;wipe("#8CCBF2",reveal0)},
  sound(v,k,el){toast(SNDS[Sfx.cycle()][0]);el.innerHTML=sndIcon();el.setAttribute("aria-label","Sound: "+SNDS[Sfx.mode][0])},
  share(){shareWall()},vote,
  pick(v,k,el){const f=G.mode==="fake";if(votes.has(v))votes.delete(v);else{if(!f)votes.clear();votes.add(v)}
   document.querySelectorAll(".piece").forEach(b=>{const on=votes.has(b.dataset.v);b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on);const s=b.querySelector(".stamp");if(on&&!s)Sfx.thud();if(on&&!s)b.insertAdjacentHTML("beforeend",`<span class="stamp">${f?"Fake":"Impostor"}</span>`);if(!on&&s)s.remove()});
   const l=$("#lock");l.disabled=!f&&!votes.size;if(f)l.textContent=votes.size?`Accuse ${votes.size} card${votes.size>1?"s":""}`:votes.size===0?"They're all genuine":""},
  lock(){const p=P(G.order[G.turn]);G.votes[p.id]=[...votes];wipe(p.col,advance)},
- open(){if(G.quick&&G.mode==="fake"&&!G.open)scoreCard(G.order[G.turn]);G.open=true;keep();G.mode==="fake"?revealFake():revealImp()},
- nextcard(){if(G.turn<G.order.length-1){G.turn++;G.open=G.polled=false;keep();revealFake()}else scores()},
- guess(v){G.guess=v;if(v===G.word)G.gain[G.exposed]+=2;keep();revealImp()},
+ guess(v){G.guess=v;if(v===G.word)G.gain[G.exposed]+=2;answersImp()},
  scores,next(){wipe("#8CCBF2",nextRound)},
- zoom(v){dlg.innerHTML=`<div id="zm"><img src="${G.cards[v]}" alt=""></div><h3>${esc(P(v).name)}</h3>${G.mode==="imp"&&G.strokes&&(G.strokes[v]||[]).length?`<button class="btn alt" data-a="watch" data-v="${v}">Watch it being painted</button>`:""}<button class="btn" data-a="close">Close</button>`;dlg.showModal()},
+ zoom(v){dlg.innerHTML=`<div id="zm"><img src="${G.cards[v]}" alt=""></div><h3>${esc(P(v).name)}</h3>${(G.mode==="imp"||G.step==="result")&&G.strokes&&(G.strokes[v]||[]).length?`<button class="btn alt" data-a="watch" data-v="${v}">Watch it being painted</button>`:""}<button class="btn" data-a="close">Close</button>`;dlg.showModal()},
  watch(v){play(v,$("#zm"))},peek,
  link(){if(G.turn<G.chain.length-1){G.turn++;chainShow()}else chainEnd()},
  choose(v){const w=(v||$("#tx").value).trim();if(!w){toast("Type something first");return $("#tx").focus()}const p=P(G.order[G.turn]);G.chain.push({by:p.id,type:"word",text:w});keep();G.order.length%2?wipe(p.col,advance):paint()},
@@ -994,7 +1003,7 @@ const A={
 };
 function mark(el,q="button"){el.parentNode.querySelectorAll(q).forEach(b=>b.classList.toggle("on",b===el))}
 document.addEventListener("keydown",e=>{const a=e.key==="Enter"&&!wiping&&e.target.dataset&&e.target.dataset.enter;if(a){e.preventDefault();A[a]()}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled&&!wiping){if(!["start","next","done","lock","countin","aimed","guess2"].includes(b.dataset.a))Sfx.tap();A[b.dataset.a](b.dataset.v,b.dataset.k,b)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&!b.disabled&&!wiping){if(!["start","next","done","lock","tally","aimed","guess2"].includes(b.dataset.a))Sfx.tap();A[b.dataset.a](b.dataset.v,b.dataset.k,b)}});
 home();
 if("serviceWorker" in navigator&&isSecureContext&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
