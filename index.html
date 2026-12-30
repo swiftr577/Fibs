@@ -463,7 +463,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="4.0";
+const VERSION="4.1";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -772,10 +772,21 @@ function setup(){
  <button class="btn" data-a="start" ${n<min?"disabled":""}>${n<min?`Add ${min-n} more painter${min-n>1?"s":""}`:`Start with ${n} painters`}</button>`);
 }
 /* a painter: name, colour and character first, dressing up tucked away */
-const lookTile=(d,k,v,has)=>{const l={...d,[k]:v};if(k!=="hat")l.hat="None";if(k!=="extra")l.extra="None";return`<button ${has?`data-a="dset" data-k="${k}" data-v="${v}" class="${d[k]===v?"on":""}" aria-pressed="${d[k]===v}"`:"disabled"}><img data-look="${esc(JSON.stringify({body:l.body,col:l.col,hat:l.hat,extra:l.extra,finish:k==="finish"?v:"Clay"}))}" alt="">${v==="None"?`No ${k==="hat"?"hat":"outfit"}`:v}${has?"":`<small>${needs(k,v)} win${needs(k,v)>1?"s":""}</small>`}</button>`};
-function paintLooks(){const im=[...document.querySelectorAll("[data-look]")],step=()=>{const e=im.shift();if(!e||!e.isConnected)return;const l=JSON.parse(e.dataset.look);e.src=Stage.photo(l)||"data:image/svg+xml,"+encodeURIComponent(flat(l).replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"'));requestAnimationFrame(step)};requestAnimationFrame(step)}
+const lookTile=(d,k,v,has)=>{const l={...d,[k]:v};if(k!=="hat")l.hat="None";if(k!=="extra")l.extra="None";return`<button ${has?`data-a="dset" data-k="${k}" data-v="${v}" class="${d[k]===v?"on":""}" aria-pressed="${d[k]===v}"`:"disabled"}><img data-look="${esc(JSON.stringify({body:l.body,col:l.col,hat:l.hat,extra:l.extra,finish:k==="finish"?v:"Clay"}))}" data-g="${k}" alt="">${v==="None"?`No ${k==="hat"?"hat":"outfit"}`:v}${has?"":`<small>${needs(k,v)} win${needs(k,v)>1?"s":""}</small>`}</button>`};
+let lookRun=0;
+// Pictures still empty appear one by one; ones already showing keep their old picture until all the new ones are ready.
+function paintLooks(){const run=++lookRun,swap=[],im=[...document.querySelectorAll("[data-look]")].filter(e=>e.done!==e.dataset.look),step=()=>{if(run!==lookRun)return;const e=im.shift();
+  if(!e){swap.forEach(([e,k,u])=>{e.src=u;e.done=k});return}if(!e.isConnected)return;
+  const k=e.dataset.look,l=JSON.parse(k),u=Stage.photo(l)||"data:image/svg+xml,"+encodeURIComponent(flat(l).replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"'));if(e.done)swap.push([e,k,u]);else{e.src=u;e.done=k}requestAnimationFrame(step)};requestAnimationFrame(step)}
+const brushDemo=()=>{const c=$("#demo");if(!c)return;const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(1220/700,1220/700);demo(x,draft.brush,K.blue,30,60,48,580,54)};
+function restyle(k){const d=draft;
+ app.querySelectorAll(`[data-a=dset][data-k=${k}]`).forEach(b=>{const on=b.dataset.v===d[k];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ if(k==="brush")return brushDemo();
+ const v=app.querySelector(".v3");if(!Stage.mount(v,{type:"edit",people:[{...d}]}))v.innerHTML=flat(d);
+ if(k==="col"||k==="body"){app.querySelectorAll("[data-look]").forEach(e=>{const l=JSON.parse(e.dataset.look);l.col=d.col;if(e.dataset.g!=="body")l.body=d.body;e.dataset.look=JSON.stringify(l)});paintLooks()}
+}
 function editor(){
- const d=draft;d.help=d.help||"Off";d.finish=d.finish||"Clay";const y=scrollY,w=d.wins||0,dress=OPEN.dress,sorted=(k,all)=>{const has=v=>needs(k,v)<=w||(k==="brush"&&lent(d,v))||d[k]===v;return{has,list:[...all.filter(has),...all.filter(v=>!has(v)).sort((a,b)=>needs(k,a)-needs(k,b)).slice(0,2)]}};
+ const kept={};document.querySelectorAll("[data-look]").forEach(e=>{if(e.done)kept[e.dataset.g+e.done]=e});const d=draft;d.help=d.help||"Off";d.finish=d.finish||"Clay";const y=scrollY,w=d.wins||0,dress=OPEN.dress,sorted=(k,all)=>{const has=v=>needs(k,v)<=w||(k==="brush"&&lent(d,v))||d[k]===v;return{has,list:[...all.filter(has),...all.filter(v=>!has(v)).sort((a,b)=>needs(k,a)-needs(k,b)).slice(0,2)]}};
  const looks=(k,all)=>{const{has,list}=sorted(k,all);return`<div class="looks">${list.map(v=>lookTile(d,k,v,has(v))).join("")}</div>`},chips=(k,all)=>{const{has,list}=sorted(k,all);return`<div class="chips">${list.map(v=>has(v)?`<button data-a="dset" data-k="${k}" data-v="${v}" class="${d[k]===v?"on":""}" aria-pressed="${d[k]===v}">${v}</button>`:`<button disabled>${v}<small>${needs(k,v)} win${needs(k,v)>1?"s":""}</small></button>`).join("")}</div>`},two=(k,l)=>`<div class="seg">${l.map(([v,t])=>`<button data-a="dset" data-k="${k}" data-v="${v}" class="${d[k]===v?"on":""}" aria-pressed="${d[k]===v}">${t}</button>`).join("")}</div>`;
  show(`<div class="bar"><button class="link" data-a="cancel">Cancel</button>${d.id?`<button class="link" data-a="del">Remove painter</button>`:""}</div>
  <div class="v3 look"></div>
@@ -788,7 +799,7 @@ function editor(){
  ${dress?`<div class="set" style="gap:12px"><h3>Character</h3>${looks("body",Object.keys(BODY))}<h3>Hat</h3>${looks("hat",Object.keys(HATS))}<h3>Outfit</h3>${looks("extra",Object.keys(EXTRAS))}<h3>Finish</h3>${looks("finish",FINISHES)}<h3>Starting brush</h3>${chips("brush",BRUSHES)}<canvas id="demo" width="1220" height="260" style="width:100%;background:var(--paper);border-radius:4px"></canvas><p class="soft small">${w?`${w} win${w>1?"s":""} so far. `:""}Win matches to unlock more.</p>${d.id?`<button class="btn alt" data-a="rewards" data-v="${d.id}">See every reward</button>`:""}</div>`:""}</details></div>
  <button class="btn" data-a="savep">Save painter</button>${d.id?"":`<button class="link" data-a="savem">Save and add another</button>`}`,"",{type:"edit",people:[{...d}]});
  scrollTo(0,y);$("#nm").oninput=e=>d.name=e.target.value;const dt=app.querySelector("[data-keep=dress]");dt.addEventListener("toggle",()=>{if(dt.open!==!!dress){OPEN.dress=dt.open;editor()}});
- if(dress){const x=$("#demo").getContext("2d");x.scale(1220/700,1220/700);demo(x,d.brush,K.blue,30,60,48,580,54);paintLooks()}
+ if(dress){app.querySelectorAll("[data-look]").forEach(e=>{const o=kept[e.dataset.g+e.dataset.look];if(o)e.replaceWith(o)});brushDemo();paintLooks()}
 }
 
 /* ---------- match ---------- */
@@ -1317,7 +1328,7 @@ const A={
  opt(v,k){touched=k;opts[k]=JSON.parse(v);save();const y=scrollY;setup();scrollTo(0,y)},
  new(){OPEN.dress=false;const n=people.length;draft={id:"",name:"",body:Object.keys(BODY)[n%6],col:COLS[n%8],hat:Object.keys(HATS)[(n+1)%6],extra:Object.keys(EXTRAS)[n%6],brush:"Round",help:"Off",wins:0};editor();scrollTo(0,0);$("#nm").focus()},
  edit(v){OPEN.dress=false;draft={...people.find(p=>p.id===v)};editor();scrollTo(0,0)},
- dset(v,k){draft[k]=v;if(k==="help"&&needs("brush",draft.brush)>(draft.wins||0)&&!lent(draft,draft.brush))draft.brush="Round";editor()},
+ dset(v,k){draft[k]=v;if(k==="help"&&needs("brush",draft.brush)>(draft.wins||0)&&!lent(draft,draft.brush))draft.brush="Round";k==="help"?editor():restyle(k)},
  cancel(){draft=null;people.length?setup():home()},
  savep(more){draft.name=draft.name.trim();const i=$("#nm");if(!draft.name){toast("Type a name first");return i.focus()}if(people.some(p=>p.id!==draft.id&&p.name.toLowerCase()===draft.name.toLowerCase())){toast(`There's already a ${draft.name}. Add an initial?`);return i.focus()}
   if(draft.id)people=people.map(p=>p.id===draft.id?draft:p);else{draft.id="p"+Date.now().toString(36)+rnd(999);people.push(draft);if(opts.on.length<6)opts.on.push(draft.id)}save();draft=null;if(more===true)return A.new();i.blur();setup()},
