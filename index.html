@@ -420,7 +420,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="3.2";
+const VERSION="3.3";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -1083,10 +1083,15 @@ function rewards(){
  show(`<div class="bar"><button class="link" data-a="rback">Back</button><span class="soft">${PRIZES.length-left} of ${PRIZES.length} unlocked</span></div><h2>Rewards</h2>
  ${people.length>1?`<div class="voters many">${people.map(q=>`<button data-a="rwho" data-v="${q.id}" class="${q.id===p.id?"on":""}" aria-pressed="${q.id===p.id}">${face(q)}<small>${esc(q.name)}</small></button>`).join("")}</div>`:""}
  <div class="prog"><b>${esc(p.name)}, ${rankOf(w)}</b><span>${w} win${w===1?"":"s"}${next?`. ${toGo(next.n,w)} for the ${next.name}.`:". Everything's unlocked!"}</span>${next?`<i><em style="width:${Math.max(4,100*(w-from)/(next.n-from))}%"></em></i>`:""}</div>
- ${RANKS.slice(1).map(([n,t],i)=>{const hi=(RANKS[i+2]||[1e9])[0],z=PRIZES.filter(q=>q.n>=n&&q.n<hi);return`<div class="tier ${w>=n?"got":""}"><h3>${t}</h3><span>${n} win${n===1?"":"s"}</span><div class="prizes">${z.map(q=>`<div class="${w>=q.n?"got":""}"><img data-z="${PRIZES.indexOf(q)}" alt=""><b>${cap(q.name)}</b><small>${w>=q.n?"Unlocked":q.n===n?toGo(q.n,w):`At ${q.n} wins`}</small></div>`).join("")}</div></div>`}).join("")}`);
+ ${RANKS.slice(1).map(([n,t],i)=>{const hi=(RANKS[i+2]||[1e9])[0],z=PRIZES.filter(q=>q.n>=n&&q.n<hi);return`<div class="tier ${w>=n?"got":""}"><h3>${t}</h3><span>${n} win${n===1?"":"s"}</span><div class="prizes">${z.map(q=>`<div class="${w>=q.n?"got":""}"><img data-z="${PRIZES.indexOf(q)}" alt=""><b>${cap(q.name)}</b><small>${w>=q.n?"Unlocked":q.n===n?toGo(q.n,w):`At ${q.n} wins`}</small></div>`).join("")}</div></div>`}).join("")}
+ ${w?`<button class="btn alt" data-a="rreset" data-v="${p.id}">Reset ${esc(p.name)}'s rewards</button>`:""}${people.filter(q=>q.wins).length>1?`<button class="link" data-a="rreset" data-v="">Reset everyone's rewards</button>`:""}`);
  const im=[...document.querySelectorAll("[data-z]")],step=()=>{const e=im.shift();if(!e||!e.isConnected)return;const z=PRIZES[+e.dataset.z];e.src=z.k==="brush"?brushShot(z.v):Stage.photo({...p,hat:"None",extra:"None",finish:"Clay",[z.k]:z.v})||"data:image/svg+xml,"+encodeURIComponent(flat({...p,photo:null,hat:"None",extra:"None",[z.k]:z.v}).replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"'));requestAnimationFrame(step)};requestAnimationFrame(step);
 }
 const brushShots={};function brushShot(b){if(brushShots[b])return brushShots[b];const c=mk(216,252),x=c.getContext("2d");x.fillStyle=PAPER;x.beginPath();x.roundRect(22,46,172,160,12);x.fill();x.save();x.clip();let q=null;for(let i=0;i<=34;i++){const t=i/34,pt=[48+t*120,126+Math.sin(t*7)*44];dab(x,b,K.blue,30,q||pt,pt);q=pt}x.restore();return brushShots[b]=c.toDataURL()}
+// back to no wins, taking off anything that had to be earned
+const PLAIN={body:"Tube",hat:"None",extra:"None",finish:"Clay",brush:"Round"};
+function stripRewards(p){p.wins=0;Object.keys(PLAIN).forEach(k=>{if(needs(k,p[k])>0)p[k]=PLAIN[k]})}
+function forget(id){const b=store.get("board",{});Object.values(b).forEach(w=>delete w[id]);store.set("board",b)}
 const thumbs={},thumbOf=m=>thumbs[m]=thumbs[m]||(GAMES[m]?GAMES[m].thumb():m==="fake"?picURL("cat"):m==="imp"?picURL("mouse",{print:1}):picURL("snail"));
 const tile=(m,text)=>`<button class="mode" data-a="setup" data-v="${m}"><img src="${thumbOf(m)}" alt=""><span><h3>${titleOf(m)}</h3><p>${text||GAMES[m].blurb} <b>${least(m)} to 6</b></p></span></button>`;
 
@@ -1094,7 +1099,7 @@ function scores(){
  if(G.step==="result")G.step="scores";if(G.step!=="scores"){G.players.forEach(p=>p.score+=G.gain[p.id]);G.step="scores";G.choices=null}
  keep();const end=G.round>=G.rounds,s=[...G.players].sort((a,b)=>b.score-a.score),top=s[0].score,win=s.filter(p=>p.score===top);
  if(end&&!G.banked){G.banked=true;const b=store.get("board",{}),k=weekKey(),w=b[k]||(b[k]={}),second=(s.find(p=>p.score<top)||{}).score;
-  s.forEach(p=>{const e=w[p.id]||(w[p.id]={pts:0,wins:0});e.p={name:p.name,body:p.body,col:p.col,hat:p.hat,extra:p.extra,finish:p.finish};
+  s.forEach(p=>{if(!people.some(q=>q.id===p.id))return;const e=w[p.id]||(w[p.id]={pts:0,wins:0});e.p={name:p.name,body:p.body,col:p.col,hat:p.hat,extra:p.extra,finish:p.finish};
    if(p.score===top){e.pts+=3;e.wins++;const me=people.find(q=>q.id===p.id);if(me){me.wins=(me.wins||0)+1;G.news=G.news||[];const rk=RANKS.find(q=>q[0]===me.wins);if(rk)G.news.push([me.name,null,rk[1]]);PRIZES.filter(q=>q.n===me.wins).forEach(q=>G.news.push([me.name,q.name]));save()}}else if(s.length>2&&p.score===second)e.pts+=1});
   Object.keys(b).sort().slice(0,-12).forEach(o=>delete b[o]);store.set("board",b)}
  if(end)store.del("game");
@@ -1190,8 +1195,8 @@ const A={
  cancel(){draft=null;people.length?setup():home()},
  savep(){draft.name=draft.name.trim();if(!draft.name){const i=$("#nm");i.placeholder="Type a name first";i.focus();return}
   if(draft.id)people=people.map(p=>p.id===draft.id?draft:p);else{draft.id="p"+Date.now().toString(36)+rnd(999);people.push(draft);if(opts.on.length<6)opts.on.push(draft.id)}save();draft=null;setup()},
- del(){ask(`Remove ${esc(draft.name)}?`,"Their leaderboard points stay until the week ends.","Remove painter","del2")},
- del2(){dlg.close();people=people.filter(p=>p.id!==draft.id);opts.on=opts.on.filter(i=>i!==draft.id);save();draft=null;people.length?setup():home()},
+ del(){ask(`Remove ${esc(draft.name)}?`,"This also clears their wins, rewards and leaderboard points for good.","Remove painter","del2")},
+ del2(){dlg.close();forget(draft.id);people=people.filter(p=>p.id!==draft.id);opts.on=opts.on.filter(i=>i!==draft.id);save();draft=null;people.length?setup():home()},
  start(){if(document.activeElement)document.activeElement.blur();wipe("#FFC928",start)},again(){setupMode=G.mode;opts.on=G.players.map(p=>p.id).filter(i=>people.some(p=>p.id===i));playing().length<least(G.mode)?setup():start()},
  resume(){G=store.get("game",null);if(!G)return home();({paint:passOn,vote:passOn,poll:ballot,ballot,after:()=>GAMES[G.mode].after(),result:()=>GAMES[G.mode]?GAMES[G.mode].results():G.mode==="fake"?results():answersImp(),chain:chainShow,gallery,reveal:reveal0,scores})[G.step]()},
  quit(){ask("Quit this game?","The scores from this match won't count.","Quit game","quit2")},quit2(){dlg.close();store.del("game");home()},
@@ -1214,6 +1219,8 @@ const A={
  xstep(v,k){const l=k==="xlook"?LOOKS:PAINTS,i=Math.max(0,l.indexOf(opts[k]));opts[k]=l[Math.min(l.length-1,Math.max(0,i+ +v))];save();const y=scrollY;setup();scrollTo(0,y);const b=$(`[data-a=xstep][data-k=${k}][data-v="${v}"]`);if(b&&!b.disabled)b.focus({preventScroll:true})},
  impflash(){flash("Study these",wall(G.order.slice(0,G.turn)),paint)},
  chainflash(){const l=lastLink();flash("What is this?",`<img class="card" src="${G.cards[l.by]}" alt="">`,()=>{G.seen=G.turn;keep();chainTurn()})},
+ rreset(v){const p=people.find(q=>q.id===v);ask(p?`Reset ${esc(p.name)}'s rewards?`:"Reset everyone's rewards?",`${p?"Their":"All"} wins go back to zero, and every reward has to be earned again. This week's leaderboard stays. You can't undo this.`,"Reset rewards","rreset2");dlg.querySelector("[data-a=rreset2]").dataset.v=v||""},
+ rreset2(v){dlg.close();people.filter(q=>!v||q.id===v).forEach(stripRewards);if(draft&&draft.id&&(!v||draft.id===v))stripRewards(draft);save();rewards();toast(v?"Rewards reset":"Everyone's rewards reset")},
  rewards(v){rewardFor=v||rewardFor;rewardBack=draft?editor:home;rewards()},rwho(v){rewardFor=v;rewards()},rback(){rewardBack()},
  resetb(){ask("Reset the leaderboard?","This clears this week's points and last week's champion for good. Painters and anything they've unlocked stay.","Reset leaderboard","resetb2")},
  resetb2(){dlg.close();save();store.del("board");board();toast("Leaderboard reset")},
