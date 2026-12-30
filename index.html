@@ -140,6 +140,8 @@ dialog[open]{animation:pop .32s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{tr
 .holdit{width:min(320px,84vw);min-height:190px;border-radius:18px;background:var(--deep);border:4px dashed #4C978B;display:grid;place-items:center;padding:16px;touch-action:none;-webkit-touch-callout:none;font-weight:800;font-size:21px}.holdit b{display:none;font-size:38px;line-height:1.08;font-weight:900;overflow-wrap:anywhere}.holdit.open{background:var(--paper);color:var(--ink);border-style:solid;border-color:var(--paper)}.holdit.open b{display:block}.holdit.open span{display:none}
 .mon{width:min(100%,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 330px)*.476),380px);min-width:170px;margin:0 auto;overflow:hidden;border-radius:6px;background:var(--paper);box-shadow:0 6px 0 var(--deep)}.mon img{display:block;width:100%;aspect-ratio:4/3;position:relative;animation:slam .5s cubic-bezier(.2,1.1,.35,1) both;animation-delay:calc(.15s + var(--i)*.38s)}.mon img+img{margin-top:-7.5%}.mon img:nth-child(2){--d:110%}@keyframes slam{from{transform:translateX(var(--d,-110%))}}
 .nob{display:grid;place-items:center;height:42px;font-size:26px;font-weight:900;color:var(--mist)}.tools .hint{text-align:center;margin-top:2px}.aw button{min-height:48px}
+.ext.on{background:var(--deep);border:3px solid var(--coral);border-radius:16px;padding:14px}.ext.on .seg button:not(.on){background:var(--rail)}.step{display:flex;align-items:center;gap:8px;min-height:56px;font-weight:800}.step span{flex:1;line-height:1.2}.step b{min-width:78px;text-align:center;font-size:28px;font-variant-numeric:tabular-nums;color:var(--sun)}.step b small{font-size:15px}.step button{width:52px;height:48px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:28px;font-weight:900;line-height:1}.step button[disabled]{opacity:.35}
+.bar .link{white-space:nowrap}.xt{color:var(--coral);margin-left:4px}.flash{position:relative;width:min(340px,100%);min-height:min(400px,50dvh);display:grid;place-items:center}.flash .shot{visibility:hidden;width:100%}.flash .shot>.card{max-width:min(310px,46dvh);margin:auto}.flash.on .shot{visibility:visible}.flash.on .ready{display:none}.flash .ready{position:absolute;font-size:34px;font-weight:900;color:var(--sun)}.flash .piece,.flash .card{animation:none}.holdit.spent{opacity:.6}
 .q,.tx{display:grid;place-items:center;color:var(--ink);font-weight:900;font-size:80px}.tx{font-size:22px;line-height:1.1;background:var(--sun);padding:8px;overflow-wrap:anywhere;text-align:center}
 .clock.big{text-align:center;font-size:64px;line-height:1;color:var(--sun)}.role{overflow-wrap:anywhere;max-width:100%}.huge{font-size:clamp(48px,15vw,84px);color:var(--sun)}
 .big{width:min(330px,46dvh)}.big img,.big canvas{display:block;width:100%;aspect-ratio:5/6;border-radius:4px;box-shadow:0 5px 0 var(--deep)}
@@ -390,7 +392,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="3.0";
+const VERSION="3.1";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -620,7 +622,7 @@ function face(p){const u=Stage.photo(p);return u?`<img class="av" src="${u}" alt
 const CAST=[["Tube","Beret","None",0],["Pot","None","Moustache",2],["Pencil","None","Glasses",1],["Sponge","Party","None",3],["Palette","Topper","Eyepatch",4]].map(a=>({body:a[0],hat:a[1],extra:a[2],col:COLS[a[3]]}));
 
 /* ---------- state ---------- */
-let own=store.get("words",[]),people=store.get("people",[]), opts=Object.assign({on:[],rounds:3,time:60,level:"medium",memory:false,print:"faint",vote:"quick",cat:"Mixed",imps:1,clue:true},store.get("opts",{}));
+let own=store.get("words",[]),people=store.get("people",[]), opts=Object.assign({on:[],rounds:3,time:60,level:"medium",extreme:false,xlook:1,xpaint:5,memory:false,print:"faint",vote:"quick",cat:"Mixed",imps:1,clue:true},store.get("opts",{}));
 let G=null, setupMode="fake", draft=null, timer=null, votes=new Set();
 {const b=store.get("board",{});people.forEach(p=>p.wins??=Object.values(b).reduce((t,w)=>t+(w[p.id]?w[p.id].wins:0),0));people.forEach(p=>loadFace(p.photo))}
 const SILLY=["a cat on a skateboard","a snowman at the beach","a shark in a bathtub","an elephant on a trampoline","a penguin eating pizza","a dinosaur brushing its teeth","a robot walking a dog","an octopus playing guitar","a cow on the moon","a giraffe in a tiny car"],OURS="Our words",wordsIn=c=>c===OURS?own:WORDS[c],least=m=>GAMES[m]?GAMES[m].min:m==="imp"?3:2,aided=p=>p.help==="On",inc=(p,k,n=1)=>{p.st=p.st||{};p.st[k]=(p.st[k]||0)+n};
@@ -644,7 +646,7 @@ function wipe(col,then){ // one long brush stroke covers the screen, then lifts 
 }
 let onResize=null;
 const keep=()=>store.set("game",G);
-const gameBar=()=>`<div class="bar"><span class="soft">${G.mode==="chain"||(GAMES[G.mode]&&!GAMES[G.mode].rounds)?titleOf(G.mode):`Round ${G.round} of ${G.rounds}`}</span><span class="r">${snd()}<button class="link" data-a="quit">Quit game</button></span></div>`;
+const gameBar=()=>`<div class="bar"><span class="soft">${G.mode==="chain"||(GAMES[G.mode]&&!GAMES[G.mode].rounds)?titleOf(G.mode):`Round ${G.round} of ${G.rounds}`}${G.extreme?` <b class="xt">Extreme</b>`:""}</span><span class="r">${snd()}<button class="link" data-a="quit">Quit game</button></span></div>`;
 const seg=(key,list)=>`<div class="seg">${list.map(([v,t])=>`<button data-a="opt" data-k="${key}" data-v="${esc(JSON.stringify(v))}" class="${opts[key]===v?"on":""}" aria-pressed="${opts[key]===v}">${t}</button>`).join("")}</div>`;
 
 /* ---------- home and setup ---------- */
@@ -668,13 +670,14 @@ function setup(){
  <div class="people">${people.map(p=>{const on=opts.on.includes(p.id);return `<div class="person ${on?"on":""}"><button data-a="toggle" data-v="${p.id}" aria-pressed="${on}">${face(p)}<span class="nm">${esc(p.name)}</span></button><button class="link" data-a="edit" data-v="${p.id}">Change</button></div>`}).join("")}<button class="addp" data-a="new">Add painter</button></div></div>
  ${f?`<div class="set"><h3>Fakes</h3>${seg("level",[["easy","Obvious"],["medium","Tricky"],["hard","Sneaky"]])}<p class="soft small">${{easy:"Any lookalike, such as a bus for a boat.",medium:"A mix, leaning towards close lookalikes.",hard:"Only the closest lookalikes, such as a barn for a house."}[opts.level]}</p></div>
  <div class="set"><h3>Old print</h3>${seg("print",[["clear","Clear"],["faint","Faint"],["hidden","Hidden"]])}<p class="soft small">${{clear:"Easy to see on finished cards, even through light paint.",faint:"Much lighter, so you have to look closely.",hidden:"Vanishes when you finish. Only the paint is left to judge."}[opts.print]}</p></div>
- <div class="set"><h3>The target</h3>${seg("memory",[[false,"Always on show"],[true,"Paint from memory"]])}${opts.memory?`<p class="soft small">You get five seconds to look, then paint what you remember.</p>`:""}</div>`
+ ${opts.extreme?"":`<div class="set"><h3>The target</h3>${seg("memory",[[false,"Always on show"],[true,"Paint from memory"]])}${opts.memory?`<p class="soft small">You get five seconds to look, then paint what you remember.</p>`:""}</div>`}`
  :ch||g?"":`<div class="set"><h3>Words</h3>${seg("cat",["Mixed",...(own.length?[OURS]:[]),...Object.keys(WORDS)].map(x=>[x,x]))}</div>
  <div class="set"><h3>Tell the impostor the category?</h3>${seg("clue",[[true,"Yes"],[false,"No (harder)"]])}</div>
  ${n>=5?`<div class="set"><h3>Impostors</h3>${seg("imps",[[1,"One"],[2,"Two"]])}</div>`:""}`}
 ${f||(g&&!g.words)?"":`<div class="set"><h3>Your own words</h3><p class="soft small">Family names, places, in-jokes. They join the mix and stay on this phone.</p><div class="own"><input type="text" id="ow" maxlength="24" data-enter="addword" placeholder="Add a word" aria-label="Add a word" autocomplete="off"><button class="btn" data-a="addword">Add</button></div>${own.length?`<div class="seg chips">${own.map(w=>`<button data-a="rmword" data-v="${esc(w)}" aria-label="Remove ${esc(w)}">${esc(w)} <span aria-hidden="true">\u00d7</span></button>`).join("")}</div>`:""}</div>`}
  ${ch||g?"":`<div class="set"><h3>Voting</h3>${seg("vote",[["quick","All on one page"],["secret","Pass the phone"]])}</div>`}
- <div class="set"><h3>Painting time</h3>${seg("time",[[45,"45 sec"],[60,"60 sec"],[90,"90 sec"],...(setupMode==="clock"?[]:[[0,"No limit"]])])}${g&&g.timeNote?`<p class="soft small">${g.timeNote}</p>`:""}</div>
+ ${extremeSet()}
+ ${opts.extreme&&setupMode!=="clock"?"":`<div class="set"><h3>${setupMode==="clock"?"Time for each turn":"Painting time"}</h3>${seg("time",[[45,"45 sec"],[60,"60 sec"],[90,"90 sec"],...(setupMode==="clock"?[]:[[0,"No limit"]])])}${g&&g.timeNote?`<p class="soft small">${g.timeNote}</p>`:""}</div>`}
  ${ch||(g&&!g.rounds&&!g.laps)?"":`<div class="set"><h3>${g&&g.laps?"Turns each":"Rounds"}</h3>${seg("rounds",[[1,"1"],[2,"2"],[3,"3"],[5,"5"]])}</div>`}
  <button class="btn" data-a="start" ${n<min?"disabled":""}>${n<min?`Add ${min-n} more painter${min-n>1?"s":""}`:`Start with ${n} painters`}</button>`);
 }
@@ -691,7 +694,7 @@ function editor(){
  <div class="set"><h3>Outfit</h3>${ch("extra",Object.keys(EXTRAS))}</div>
  <div class="set"><h3>Brush</h3>${ch("brush",BRUSHES)}<canvas id="demo" width="700" height="150" style="width:100%;background:var(--paper);border-radius:8px"></canvas></div>
  <p class="soft small">${d.wins?`${d.wins} win${d.wins>1?"s":""} so far. `:""}Win matches to unlock the rest.</p>
- <div class="set"><h3>Extra help</h3>${ch("help",["Off","On"])}<p class="soft small">For younger painters: half as much time again, easier cards, and no lost points for a wrong accusation.</p></div>
+ <div class="set"><h3>Extra help</h3>${ch("help",["Off","On"])}<p class="soft small">For younger painters: half as much time again, longer looks, easier cards, and no lost points for a wrong accusation.</p></div>
  <button class="btn" data-a="savep">Save painter</button>`,"",{type:"edit",people:[{...d}]});
  scrollTo(0,y);
  $("#nm").oninput=e=>d.name=e.target.value;
@@ -702,7 +705,7 @@ function editor(){
 /* ---------- match ---------- */
 function start(){
  const ps=playing().map(p=>({...p,score:0,st:{}}));
- G={mode:setupMode,players:ps,round:0,laps:opts.rounds,rounds:setupMode==="chain"||(GAMES[setupMode]&&!GAMES[setupMode].rounds)?1:opts.rounds,time:opts.time,level:opts.level,memory:opts.memory,print:opts.print,quick:opts.vote==="quick",cat:opts.cat,clue:opts.clue,imps:ps.length>=5?opts.imps:1,used:[]};
+ G={mode:setupMode,players:ps,round:0,laps:opts.rounds,rounds:setupMode==="chain"||(GAMES[setupMode]&&!GAMES[setupMode].rounds)?1:opts.rounds,time:opts.time,level:opts.level,extreme:opts.extreme,xlook:opts.xlook,xpaint:opts.xpaint,memory:opts.memory||opts.extreme,print:opts.print,quick:opts.vote==="quick",cat:opts.cat,clue:opts.clue,imps:ps.length>=5?opts.imps:1,used:[]};
  nextRound();
 }
 function nextRound(){
@@ -744,13 +747,13 @@ function role(){
   <div class="pair"><figure>${mem?`<div class="card q">?</div>`:`<img class="card" src="${picURL(G.target)}" alt="Target: ${G.target}">`}<figcaption>Target: ${G.target}</figcaption></figure>
   <figure><img class="card" src="${picURL(d.name,d.print)}" alt="Your printed card"><figcaption>Your card: ${d.name}</figcaption></figure></div>
   <p>${d.fake?`Paint over the ${d.name} until it passes for the ${G.target}. ${G.print==="hidden"?"The print vanishes when you finish, so only your paint will show.":"The old print shows through light paint, so dark colours hide it best."}`:`Your print has bits missing and a stray mark. ${G.print==="hidden"?`It vanishes when you finish, so paint every line of the ${G.target} you want people to see.`:`Tidy it up so it looks like the ${G.target} and nobody doubts you.`}`}</p></div>
-  <button class="btn" data-a="${mem?"peek":"paint"}">${mem?`Look for ${aided(p)?"ten":"five"} seconds`:"Start painting"}</button>`);
+  <button class="btn" data-a="${mem?"peek":"paint"}">${mem?`Look for ${secsText(lookFor(p))}`:"Start painting"}</button>`);
  }else{
   const imp=G.impIds.includes(p.id),prev=G.order.slice(0,G.turn);
   show(`${gameBar()}<div class="stage"><p class="soft">${imp?"You don't know the word":"The secret word is"}</p><div class="role">${imp?"You're the impostor":esc(cap(G.word))}</div>
-  <p>${imp?(G.clue||aided(p)?`The category is <b>${G.catNow.toLowerCase()}</b>. `:"")+(prev.length?"Study the cards so far, then paint something that fits in.":"You're up first, so paint something vague and look confident."):"Show the others you know it, but don't make it so obvious that the impostor works it out."}</p>
-  ${prev.length?`<div style="width:100%"><h3 style="margin-bottom:12px">Painted so far</h3>${wall(prev,{zoom:1})}</div>`:""}</div>
-  <button class="btn" data-a="paint">Start painting</button>`,prev.length>2?"wide":"");
+  <p>${imp?(G.clue||aided(p)?`The category is <b>${G.catNow.toLowerCase()}</b>. `:"")+(prev.length?G.extreme?"You get one quick look at the paintings so far. Then paint something that fits in.":"Study the cards so far, then paint something that fits in.":"You're up first, so paint something vague and look confident."):"Show the others you know it, but don't make it so obvious that the impostor works it out."}</p>
+  ${prev.length&&!G.extreme?`<div style="width:100%"><h3 style="margin-bottom:12px">Painted so far</h3>${wall(prev,{zoom:1})}</div>`:""}</div>
+  <button class="btn" data-a="${prev.length&&G.extreme?"impflash":"paint"}">${prev.length&&G.extreme?`See the paintings for ${secsText(lookFor(p))}`:"Start painting"}</button>`,prev.length>2?"wide":"");
  }
 }
 function wall(ids,o={}){
@@ -780,13 +783,13 @@ const PRINT={clear:[1,.3],faint:[.36,.09],hidden:[.36,0]},inkOf=()=>PRINT[G.prin
 const bleed=id=>Math.min(aided(P(id))?.06:1,inkOf()[1]);
 let studio=null;
 function peek(){
- const p=P(G.order[G.turn]);
+ const p=P(G.order[G.turn]);if(G.extreme)return flash(`Remember this ${esc(G.target)}`,`<img class="card" src="${picURL(G.target)}" alt="">`,()=>paint());
  show(`${gameBar()}<div class="stage"><h2>Remember this ${esc(G.target)}</h2><img class="card" style="max-width:min(310px,46dvh)" src="${picURL(G.target)}" alt="Target: ${G.target}"><div class="clock big" id="clk"></div></div>`);
- const end=Date.now()+(aided(p)?10:5)*1000;let was=0;const tick=()=>{const n=Math.ceil((end-Date.now())/1000);if(n<=0)return paint();if(n!==was){$("#clk").textContent=was=n;Sfx.tick()}};tick();timer=setInterval(tick,100);
+ const end=Date.now()+lookFor(p)*1000;let was=0;const tick=()=>{const n=Math.ceil((end-Date.now())/1000);if(n<=0)return paint();if(n!==was){$("#clk").textContent=was=n;Sfx.tick()}};tick();timer=setInterval(tick,100);
 }
 function paint(o){
- if(!o&&GAMES[G.mode])return GAMES[G.mode].paint();const own=!!o;o=o||{};const H=o.h||960,p=P(G.order[G.turn]),chain=G.mode==="chain",link=chain&&G.chain[G.chain.length-1],fake=G.mode==="fake",d=fake?G.deal[p.id]:null,imp=!own&&!fake&&!chain&&G.impIds.includes(p.id),prev=own||fake||chain?[]:G.order.slice(0,G.turn);
- show(`<div class="ptop">${fake&&!G.memory?`<img src="${picURL(G.target)}" alt="Target">`:""}<div class="t"><b>${own?o.title:fake?cap(G.target):chain?esc(cap(link.text)):imp?"Impostor":esc(cap(G.word))}</b><span class="soft small">${own?o.sub:fake?(d.fake?G.print==="hidden"?"The print will vanish":`Hide the ${d.name}`:G.print==="hidden"?"Paint every line":"Finish the picture"):chain?"No letters or numbers":imp?"Blend in":"Don't be too obvious"}</span></div>
+ if(!o&&GAMES[G.mode])return GAMES[G.mode].paint();const own=!!o;o=o||{};const H=o.h||960,p=P(G.order[G.turn]),chain=G.mode==="chain",link=chain&&G.chain[G.chain.length-1],fake=G.mode==="fake",d=fake?G.deal[p.id]:null,imp=!own&&!fake&&!chain&&G.impIds.includes(p.id),prev=own||fake||chain||G.extreme?[]:G.order.slice(0,G.turn);
+ show(`<div class="ptop">${fake&&!G.memory?`<img src="${picURL(G.target)}" alt="Target">`:""}<div class="t"><b>${own?o.title:fake?cap(G.target):chain?esc(cap(link.text)):imp?"Impostor":esc(cap(G.word))}</b><span class="soft small" id="sub">${own?o.sub:fake?(d.fake?G.print==="hidden"?"The print will vanish":`Hide the ${d.name}`:G.print==="hidden"?"Paint every line":"Finish the picture"):chain?"No letters or numbers":imp?"Blend in":"Don't be too obvious"}</span></div>
  ${prev.length?`<div class="strip">${prev.map(id=>`<button data-a="zoom" data-v="${id}"><img src="${G.cards[id]}" alt="${esc(P(id).name)}'s card"></button>`).join("")}</div>`:""}<div class="clock" id="clk" role="timer"></div></div>
  <div class="easel"><canvas id="cv" width="${W}" height="${H}" aria-label="Your card. Drag to paint."></canvas></div>
  <div class="tools"><div class="pal">${Object.keys(K).map(k=>`<button data-a="col" data-v="${k}" aria-label="${k==="light"?"light blue":k}" class="${k==="ink"?"on":""}" style="background:${K[k]}"></button>`).join("")}</div>
@@ -803,12 +806,16 @@ function paint(o){
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
  const paintTo=q=>{const mv=Math.hypot(q[0]-last[0],q[1]-last[1]),k=S.rec[S.rec.length-1].p,e=k.length;Sfx.brush(mv,p.brush);if(!e||Math.hypot(q[0]-k[e-2],q[1]-k[e-1])>7)k.push(Math.round(q[0]),Math.round(q[1]));dab(lx,p.brush,S.col,S.size,last,q);last=q;if(!raf)raf=requestAnimationFrame(()=>{raf=0;S.draw()})};
  cv.onpointerdown=e=>{if(id!==null||e.button>0||S.locked||S.over||(o.oneLine&&S.rec.length))return;e.preventDefault();id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}
-  S.hist.push(lx.getImageData(0,0,W,H));if(S.hist.length>12)S.hist.shift();last=pos(e);S.rec.push({c:S.col,s:S.size,b:p.brush,p:[]});paintTo(last);S.sync()};
- cv.onpointermove=e=>{if(e.pointerId!==id)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(v=>paintTo(pos(v)))};
+  if(S.begin)S.begin();S.hist.push(lx.getImageData(0,0,W,H));if(S.hist.length>12)S.hist.shift();last=pos(e);S.rec.push({c:S.col,s:S.size,b:p.brush,p:[]});paintTo(last);S.sync()};
+ cv.onpointermove=e=>{if(e.pointerId!==id||S.locked||S.over)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(v=>paintTo(pos(v)))};
  cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===id)id=null};
  onResize=()=>{const b=$(".easel"),w=Math.min(b.clientWidth,b.clientHeight*W/H);cv.style.width=w+"px";cv.style.height=w*H/W+"px"};
  cv.style.width=cv.style.height="0";onResize();addEventListener("resize",onResize);
- const secs=o.secs||Math.round(G.time*(o.double?2:1)*(aided(p)?1.5:1));if(secs){let was=0;const end=Date.now()+secs*1000,k=$("#clk");S.end=end;const tick=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));if(s<=5&&s>0&&s!==was)Sfx.tick();was=s;k.textContent=s;k.classList.toggle("low",s<=10);if(!s){if(dlg.open)dlg.close();if(o.timeout){clearInterval(timer);o.timeout()}else S.finish()}};tick();timer=setInterval(tick,250)}
+ const X=G.extreme,lazy=X&&!o.secs,secs=lazy?paintFor(p,o.double?3:1):o.secs||Math.round(G.time*(o.double?2:1)*(aided(p)?1.5:1)),sub=$("#sub"),was0=sub.textContent;
+ if(lazy)sub.textContent="Clock starts when you touch the card";
+ if(X&&o.secs)S.begin=()=>{S.begin=null;setTimeout(()=>{if(studio===S){S.locked=true;sub.textContent="Your brush is dry! Keep guessing";Sfx.thud()}},paintFor(p)*1000)};
+ if(secs){let was=0,end=lazy?0:Date.now()+secs*1000;const k=$("#clk"),tick=()=>{const left=Math.max(0,(end-Date.now())/1000),s=Math.ceil(left);if(s<=5&&s>0&&s!==was)Sfx.tick();was=s;k.textContent=lazy?left.toFixed(1):s;k.classList.toggle("low",s<=(lazy?3:10));if(!left){if(dlg.open)dlg.close();if(o.timeout){clearInterval(timer);o.timeout()}else S.finish()}};S.end=end;
+  if(lazy){k.textContent=secs.toFixed(1);S.begin=()=>{S.begin=null;S.end=end=Date.now()+secs*1000;sub.textContent=was0;tick();timer=setInterval(tick,50)}}else{tick();timer=setInterval(tick,250)}}
 }
 /* plays a card's brush strokes back on a half-size canvas */
 function replay(id){
@@ -922,9 +929,23 @@ const nextVoter=done=>{const k=G.players.findIndex(p=>p.id===G.voter);return[...
 const tallyText=(w)=>{const b=$("#tally");b.disabled=!!w.length;b.textContent=w.length>2?`${w.length} people still to vote`:w.length?`Waiting for ${w.map(i=>P(i).name).join(" and ")}`:"Show the answers"};
 // a word only the painter should see: hold to peek
 function secretWord(word,line,note){
- show(`${gameBar()}<div class="stage"><h2>For ${esc(turnOf().name)}'s eyes only</h2><button class="holdit" id="hold" aria-label="Hold to see the word"><span>Hold to see the word</span><b>${esc(cap(word))}</b></button><p>${line}</p>${note?`<p class="soft">${note}</p>`:""}</div><button class="btn" data-a="gpaint" id="gp" disabled>Paint it</button>`);
- const h=$("#hold"),off=()=>h.classList.remove("open");h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}h.classList.add("open");$("#gp").disabled=false};h.onpointerup=h.onpointercancel=off;
- h.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();h.classList.add("open");$("#gp").disabled=false}};h.onkeyup=h.onblur=off;
+ show(`${gameBar()}<div class="stage"><h2>For ${esc(turnOf().name)}'s eyes only</h2><button class="holdit" id="hold" aria-label="Hold to see the word"><span>${G.extreme?`Hold to see the word for ${secsText(lookFor(turnOf()))}`:"Hold to see the word"}</span><b>${esc(cap(word))}</b></button><p>${line}</p>${note?`<p class="soft">${note}</p>`:""}</div><button class="btn" data-a="gpaint" id="gp" disabled>Paint it</button>`);
+ const h=$("#hold"),off=()=>{h.classList.remove("open");if(G.extreme&&seen){h.classList.add("spent");h.querySelector("span").textContent="That's all you get"}};let seen=false;
+ const open=()=>{if(G.extreme&&seen)return;h.classList.add("open");$("#gp").disabled=false;if(G.extreme){seen=true;setTimeout(()=>h.isConnected&&off(),lookFor(turnOf())*1000)}};h.onpointerdown=e=>{e.preventDefault();try{h.setPointerCapture(e.pointerId)}catch(_){}open()};h.onpointerup=h.onpointercancel=()=>{if(!G.extreme)off()};
+ h.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();open()}};h.onkeyup=h.onblur=()=>{if(!G.extreme)off()};
+}
+/* extreme mode: a flash of a look, and seconds to paint. The paint clock starts on the first touch. */
+const LOOKS=[.3,.5,1,1.5,2,3,5,10],PAINTS=[2,3,4,5,6,8,10,12,15,20,30],HASLOOK=["fake","imp","chain","clock","line","copy"];
+const secsText=n=>`${n} second${n===1?"":"s"}`,lookFor=p=>(G.extreme?G.xlook:5)*(aided(p)?2:1),paintFor=(p,x=1)=>Math.round(G.xpaint*x*(aided(p)?1.5:1)*10)/10;
+function flash(head,html,then){
+ const t=lookFor(turnOf());show(`${gameBar()}<div class="stage"><h2>${head}</h2><div class="flash"><p class="ready">Ready\u2026</p><div class="shot">${html}</div></div></div>`,"wide");
+ const f=$(".flash"),im=[...f.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0);
+ Promise.all([...im,new Promise(k=>setTimeout(k,1000))]).then(()=>{if(!f.isConnected)return;requestAnimationFrame(()=>{f.classList.add("on");Sfx.flip();setTimeout(()=>{if(f.isConnected){Sfx.thud();then()}},t*1000)})});
+}
+function extremeSet(){
+ const g=GAMES[setupMode],look=HASLOOK.includes(setupMode),step=(k,l,label)=>{const i=l.indexOf(opts[k]);return`<div class="step"><span>${label}</span><button data-a="xstep" data-k="${k}" data-v="-1" ${i<=0?"disabled":""} aria-label="Less time">\u2212</button><b>${opts[k]}<small> sec</small></b><button data-a="xstep" data-k="${k}" data-v="1" ${i>=l.length-1?"disabled":""} aria-label="More time">+</button></div>`};
+ const what={fake:"You get one quick look at the target.",imp:"You get one quick look at the paintings before yours.",chain:"You get one quick look at the painting before you guess.",clock:"You get one quick look at each word, and your brush dries up fast. Keep guessing until someone gets it.",line:"You get one quick look at the word.",copy:"You get one quick look at the picture.",truths:"The time is for each strip, so you get three times this.",squiggle:"Turn the squiggle into something, fast.",monster:"Hardly any time for each part."}[setupMode];
+ return`<div class="set ext ${opts.extreme?"on":""}"><h3>Extreme</h3>${seg("extreme",[[false,"Off"],[true,"On"]])}${opts.extreme?`<p class="small">${what} The paint clock starts when you first touch the card.</p>${look?step("xlook",LOOKS,setupMode==="clock"||setupMode==="line"?"See the word for":"Look for"):""}${step("xpaint",PAINTS,setupMode==="truths"?"Paint each strip for":"Paint for")}`:`<p class="soft small">Blink-and-miss-it looks and only seconds to paint. You choose how many.</p>`}</div>`;
 }
 /* squiggles */
 function squiggle(){const n=5+rnd(3),a=[];let x=200+rnd(400),y=260+rnd(440),t=Math.random()*6.28;for(let i=0;i<n;i++){a.push([Math.round(x),Math.round(y)]);t+=(Math.random()<.5?-1:1)*(.7+Math.random()*1.5);const d=150+rnd(170);x+=Math.cos(t)*d;y+=Math.sin(t)*d;if(x<130||x>670){x=Math.min(670,Math.max(130,x));t=Math.PI-t}if(y<170||y>790){y=Math.min(790,Math.max(170,y));t=-t}}return a}
@@ -1004,7 +1025,7 @@ const GAMES={
   wall:()=>({title:"One-line wonder",items:G.order.map((c,i)=>({src:G.cards[c],name:`${cap(G.words[i])}, by ${P(c).name}`}))})},
  copy:{name:"Copycat",min:2,rounds:true,blurb:"See a picture for five seconds, then paint it from memory. The app marks you.",how:"Everyone sees the same picture for five seconds, then paints it from memory. The app compares your shape, colours and size with the real thing and gives you a mark out of 100. Every 10% is worth a point.",
   thumb:()=>picURL("panda"),deal(){const all=PICS.flatMap(g=>Object.keys(g)),l=all.filter(n=>!G.used.includes(n));G.target=pick(l.length?l:all);G.used.push(G.target);G.pct={}},
-  turn(){const s=aided(turnOf())?"ten":"five";show(`${gameBar()}<div class="stage"><h2>Look carefully</h2><p>You'll see a picture for ${s} seconds. Then paint it from memory, as close as you can: same shape, same colours, same size.</p></div><button class="btn" data-a="peek">Show me</button>`)},
+  turn(){const s=secsText(lookFor(turnOf()));show(`${gameBar()}<div class="stage"><h2>Look carefully</h2><p>You'll see a picture for ${s}. Then paint it from memory, as close as you can: same shape, same colours, same size.</p></div><button class="btn" data-a="peek">Show me</button>`)},
   paint(){const id=turnOf().id;paint({title:cap(G.target),sub:"From memory, as close as you can",save(u,st,cv){G.cards[id]=u;G.strokes[id]=st;G.pct[id]=likeness(cv,G.target);wipe(turnOf().col,advance)}})},
   after(){this.results()},results(){if(G.step!=="result")G.order.forEach(i=>{G.gain[i]=Math.round(G.pct[i]/10);inc(P(i),"close",G.pct[i])});settle();const top=Math.max(...G.order.map(i=>G.pct[i])),o=[...G.order].sort((a,b)=>G.pct[b]-G.pct[a]);resultPage(top<35?"Well, that was tricky":`${names(o.filter(i=>G.pct[i]===top))} ${o.filter(i=>G.pct[i]===top).length>1?"were":"was"} closest`,"The app's marks for shape, colour and size.",hung([{src:picURL(G.target),name:"The real thing",note:cap(G.target)},...o.map(c=>({id:c,src:G.cards[c],name:esc(P(c).name),stamp:G.pct[c]+"%",ok:G.pct[c]===top}))],G.order.length===3))},
   wall:()=>({title:`Copycat: ${G.target}`,items:[{src:picURL(G.target),name:"The real thing"},...G.order.map(c=>({src:G.cards[c],name:P(c).name,lab:G.pct[c]+"%"}))]})}
@@ -1033,7 +1054,8 @@ const lastLink=()=>G.chain[G.chain.length-1];
 function chainTurn(){
  const p=P(G.order[G.turn]),l=lastLink();
  if(!l)return show(`${gameBar()}<div class="stage"><h2>${G.order.length%2?"Pick a secret for the next painter":"Pick something to paint"}</h2><div class="seg">${G.prompts.map(w=>`<button data-a="choose" data-v="${esc(w)}" style="flex-basis:40%">${esc(cap(w))}</button>`).join("")}</div><p class="soft">Or make up your own.</p><input type="text" id="tx" maxlength="30" data-enter="choose" placeholder="Anything you like" aria-label="Your own word" autocomplete="off"></div><button class="btn" data-a="choose">Use my own</button>`);
- if(l.type==="art")return show(`${gameBar()}<h2 class="mid">What is this?</h2><div class="stage"><img class="card" style="max-width:min(300px,40dvh)" src="${G.cards[l.by]}" alt="${esc(P(l.by).name)}'s painting"></div><input type="text" id="tx" maxlength="30" data-enter="guess2" placeholder="Your best guess" aria-label="Your best guess" autocomplete="off"><button class="btn" data-a="guess2">That's my guess</button>`);
+ if(l.type==="art"&&G.extreme&&G.seen!==G.turn)return show(`${gameBar()}<div class="stage"><h2>Get ready to look</h2><p>You'll see ${esc(P(l.by).name)}'s painting for ${secsText(lookFor(p))}. Then guess what it was.</p></div><button class="btn" data-a="chainflash">Show me</button>`);
+ if(l.type==="art")return show(`${gameBar()}<h2 class="mid">What is this?</h2><div class="stage">${G.extreme?`<div class="card q" style="max-width:min(300px,40dvh)">?</div>`:`<img class="card" style="max-width:min(300px,40dvh)" src="${G.cards[l.by]}" alt="${esc(P(l.by).name)}'s painting">`}</div><input type="text" id="tx" maxlength="30" data-enter="guess2" placeholder="Your best guess" aria-label="Your best guess" autocomplete="off"><button class="btn" data-a="guess2">That's my guess</button>`);
  show(`${gameBar()}<div class="stage"><p class="soft">Paint this</p><div class="role">${esc(cap(l.text))}</div><p>The next player only sees your painting. No letters or numbers.</p></div><button class="btn" data-a="paint">Start painting</button>`);
 }
 function play(id,el,btn){ // btn is set when someone asked to watch; otherwise Reduce Motion wins
@@ -1132,6 +1154,9 @@ const A={
  gname(){G.nm[G.m]=monsterName();$("#mn").textContent="Meet "+G.nm[G.m];if(G.m===G.nm.length-1)buildWall().catch(()=>{})},gmon(){G.m++;wipe("#8FD16A",()=>GAMES.monster.after())},
  ggot(){if(studio)GAMES.clock.next(true)},gskip(){if(studio)GAMES.clock.next(false)},gadv(){wipe(turnOf().col,advance)},
  gline(v){if(!studio)return;if(!studio.rec.length)return toast("Paint your line first");G.gotby[G.turn]=v||null;if(v){G.gain[v]+=2;G.gain[turnOf().id]+=1;inc(P(v),"guessed");Sfx.win()}else Sfx.sad();studio.finish()},
+ xstep(v,k){const l=k==="xlook"?LOOKS:PAINTS,i=Math.max(0,l.indexOf(opts[k]));opts[k]=l[Math.min(l.length-1,Math.max(0,i+ +v))];save();const y=scrollY;setup();scrollTo(0,y);const b=$(`[data-a=xstep][data-k=${k}][data-v="${v}"]`);if(b&&!b.disabled)b.focus({preventScroll:true})},
+ impflash(){flash("Study these",wall(G.order.slice(0,G.turn)),paint)},
+ chainflash(){const l=lastLink();flash("What is this?",`<img class="card" src="${G.cards[l.by]}" alt="">`,()=>{G.seen=G.turn;keep();chainTurn()})},
  resetb(){ask("Reset the leaderboard?","This clears this week's points and last week's champion for good. Painters and anything they've unlocked stay.","Reset leaderboard","resetb2")},
  resetb2(){dlg.close();save();store.del("board");board();toast("Leaderboard reset")},
  sound(v,k,el){toast(SNDS[Sfx.cycle()][0]);el.innerHTML=sndIcon();el.setAttribute("aria-label","Sound: "+SNDS[Sfx.mode][0])},
