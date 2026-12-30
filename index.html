@@ -146,6 +146,9 @@ dialog[open]{animation:pop .32s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{tr
 .prog{background:var(--deep);border-radius:14px;padding:14px 16px}.prog b{display:block;font-size:21px;line-height:1.2}.prog span{font-size:16px;color:var(--mist)}.prog i{display:block;height:12px;border-radius:6px;background:var(--wall);margin-top:10px;overflow:hidden}.prog em{display:block;height:100%;border-radius:6px;background:var(--sun)}
 .tier{border-top:3px solid var(--rail);padding-top:14px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px}.tier>span{color:var(--mist);font-weight:700;font-size:16px}.tier.got h3{color:var(--sun)}.prizes{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}.prizes>div{background:var(--deep);border-radius:12px;padding:8px 6px 10px;text-align:center;border:3px solid transparent}.prizes .got{border-color:var(--sun)}.prizes img{display:block;width:84px;height:98px;margin:0 auto 4px}.prizes>div:not(.got) img{opacity:.6}.prizes b{display:block;font-size:15px;line-height:1.15}.prizes small{font-size:13px;color:var(--mist);font-weight:700}
 .row .nm small{display:block;font-size:13px;font-weight:700;opacity:.75;line-height:1.3}
+.tools{position:relative}.bpick{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:5;display:grid;grid-template-columns:repeat(auto-fill,minmax(59px,1fr));gap:4px;background:var(--deep);border:3px solid var(--sun);border-radius:14px;padding:9px;max-height:42dvh;overflow-y:auto;animation:pop .2s cubic-bezier(.2,1.3,.4,1)}.bpick button{border-radius:9px;padding:3px 3px 4px;border:3px solid transparent}.bpick .on{border-color:var(--sun)}.bpick img{display:block;width:100%;border-radius:5px}#toast{pointer-events:none}body:has(#app.paint) #toast{bottom:calc(env(safe-area-inset-bottom) + 172px)}.bpick small{display:block;font-size:12px;font-weight:700;line-height:1.3}
+.tbar .bbtn{flex:1.5;padding:4px;min-width:0}.bbtn img{display:block;width:100%;max-width:74px;margin:auto;border-radius:6px}.ptop .bbtn img{height:auto}.ptop .bbtn{flex:0 0 78px;min-height:44px;background:var(--deep);border-radius:10px;padding:4px}.tbar button{padding:0 2px;min-width:0}
+.prizes>.lent{border:3px dashed var(--sky)}.prizes>.lent img{opacity:1!important}
 .q,.tx{display:grid;place-items:center;color:var(--ink);font-weight:900;font-size:80px}.tx{font-size:22px;line-height:1.1;background:var(--sun);padding:8px;overflow-wrap:anywhere;text-align:center}
 .clock.big{text-align:center;font-size:64px;line-height:1;color:var(--sun)}.role{overflow-wrap:anywhere;max-width:100%}.huge{font-size:clamp(48px,15vw,84px);color:var(--sun)}
 .big{width:min(330px,46dvh)}.big img,.big canvas{display:block;width:100%;aspect-ratio:5/6;border-radius:4px;box-shadow:0 5px 0 var(--deep)}
@@ -420,7 +423,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="3.3";
+const VERSION="3.5";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -711,7 +714,7 @@ ${f||(g&&!g.words)?"":`<div class="set"><h3>Your own words</h3><p class="soft sm
  <button class="btn" data-a="start" ${n<min?"disabled":""}>${n<min?`Add ${min-n} more painter${min-n>1?"s":""}`:`Start with ${n} painters`}</button>`);
 }
 function editor(){
- const d=draft;d.help=d.help||"Off";d.finish=d.finish||"Clay";const ch=(k,all)=>{const has=v=>needs(k,v)<=(d.wins||0)||d[k]===v,list=[...all.filter(has),...all.filter(v=>!has(v)).sort((a,b)=>needs(k,a)-needs(k,b)).slice(0,2)];return`<div class="seg">${list.map(v=>!has(v)?`<button disabled>${v}<small>${needs(k,v)} win${needs(k,v)>1?"s":""}</small></button>`:`<button data-a="dset" data-k="${k}" data-v="${v}" class="${d[k]===v?"on":""}" aria-pressed="${d[k]===v}">${v}</button>`).join("")}</div>`};
+ const d=draft;d.help=d.help||"Off";d.finish=d.finish||"Clay";const ch=(k,all)=>{const has=v=>needs(k,v)<=(d.wins||0)||(k==="brush"&&lent(d,v))||d[k]===v,list=[...all.filter(has),...all.filter(v=>!has(v)).sort((a,b)=>needs(k,a)-needs(k,b)).slice(0,2)];return`<div class="seg">${list.map(v=>!has(v)?`<button disabled>${v}<small>${needs(k,v)} win${needs(k,v)>1?"s":""}</small></button>`:`<button data-a="dset" data-k="${k}" data-v="${v}" class="${d[k]===v?"on":""}" aria-pressed="${d[k]===v}">${v}</button>`).join("")}</div>`};
  const y=scrollY;
  show(`<div class="bar"><button class="link" data-a="cancel">Cancel</button>${d.id?`<button class="link" data-a="del">Remove painter</button>`:""}</div>
  <div class="v3 look"></div>
@@ -724,12 +727,11 @@ function editor(){
  <div class="set"><h3>Outfit</h3>${ch("extra",Object.keys(EXTRAS))}</div>
  <div class="set"><h3>Brush</h3>${ch("brush",BRUSHES)}<canvas id="demo" width="700" height="150" style="width:100%;background:var(--paper);border-radius:8px"></canvas></div>
  <p class="soft small">${d.wins?`${d.wins} win${d.wins>1?"s":""} so far. `:""}Win matches to unlock more.</p>${d.id?`<button class="btn alt" data-a="rewards" data-v="${d.id}">See every reward</button>`:""}
- <div class="set"><h3>Extra help</h3>${ch("help",["Off","On"])}<p class="soft small">For younger painters: half as much time again, longer looks, easier cards, and no lost points for a wrong accusation.</p></div>
+ <div class="set"><h3>Extra help</h3>${ch("help",["Off","On"])}<p class="soft small">For younger painters: half as much time again, longer looks, easier cards, and no lost points for a wrong accusation. They can also use the Steady, Eraser, Fill and Circle tools straight away.</p></div>
  <button class="btn" data-a="savep">Save painter</button>`,"",{type:"edit",people:[{...d}]});
  scrollTo(0,y);
  $("#nm").oninput=e=>d.name=e.target.value;
- const x=$("#demo").getContext("2d");let q=null;
- for(let i=0;i<=60;i++){const pt=[50+i*10,75+Math.sin(i/6)*36];dab(x,d.brush,K.blue,30,q||pt,pt);q=pt}
+ demo($("#demo").getContext("2d"),d.brush,K.blue,30,60,48,580,54);
 }
 
 /* ---------- match ---------- */
@@ -792,11 +794,14 @@ function wall(ids,o={}){
 
 /* ---------- brush engine ---------- */
 function dab(x,brush,col,size,a,b){
+ if(brush==="Steady")brush="Round";
  x.fillStyle=x.strokeStyle=col;x.lineCap=x.lineJoin="round";
  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);let len0=0;
  const line=(ox,oy,w)=>{x.lineWidth=w;x.beginPath();x.moveTo(a[0]+ox,a[1]+oy);x.lineTo(b[0]+ox+.01,b[1]+oy);x.stroke()};
  if(brush==="Round")return line(0,0,size);
  if(brush==="Twin"){const o=size*.36;line(-o,-o*.6,size*.42);return line(o,o*.6,size*.42)}
+ if(brush==="Eraser"){x.save();x.globalCompositeOperation="destination-out";x.strokeStyle="#000";line(0,0,size);x.restore();return}
+ if(brush==="Mirror"){line(0,0,size);x.lineWidth=size;x.beginPath();x.moveTo(W-a[0],a[1]);x.lineTo(W-b[0]+.01,b[1]);x.stroke();return}
  if(brush==="Dots"||brush==="Stars"){const gap=size*(brush==="Dots"?.95:1.25);let at=len?x.$g||0:gap;for(let t=0;at+len-t>=gap;){t+=gap-at;at=0;const f=len?t/len:0,X=a[0]+dx*f,Y=a[1]+dy*f;x.beginPath();if(brush==="Dots")x.arc(X,Y,size*.34,0,7);else for(let i=0;i<10;i++){const r=size*(i%2?.24:.56),q=i*.6283+(X+Y)*.02;x[i?"lineTo":"moveTo"](X+Math.cos(q)*r,Y+Math.sin(q)*r)}x.fill();if(!len){x.$g=0;return}len0=t}x.$g=at?at+len:len-len0;return}
  if(brush==="Prism"){const n=Math.max(1,Math.ceil(len/10));for(let i=0;i<n;i++){const p=[a[0]+dx*i/n,a[1]+dy*i/n],q=[a[0]+dx*(i+1)/n+.01,a[1]+dy*(i+1)/n];x.strokeStyle=`hsl(${Math.round((p[0]+p[1])*.6)%360} 85% 58%)`;x.lineWidth=size;x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke()}return}
  if(brush==="Neon"){line(0,0,size);const n=len?x.$n=x.$n||[a]:x.$n=[a];n.push(b);if(n.length>60)n.splice(0,n.length-60);x.strokeStyle="rgba(255,255,255,.92)";x.lineWidth=size*.3;x.beginPath();x.moveTo(...n[0]);n.forEach(q=>x.lineTo(q[0]+.01,q[1]));x.stroke();return}
@@ -822,26 +827,28 @@ function peek(){
 }
 function paint(o){
  if(!o&&GAMES[G.mode])return GAMES[G.mode].paint();const own=!!o;o=o||{};const H=o.h||960,p=P(G.order[G.turn]),chain=G.mode==="chain",link=chain&&G.chain[G.chain.length-1],fake=G.mode==="fake",d=fake?G.deal[p.id]:null,imp=!own&&!fake&&!chain&&G.impIds.includes(p.id),prev=own||fake||chain||G.extreme?[]:G.order.slice(0,G.turn);
+ const mine=G.bnow&&G.bnow.t===G.turn+"/"+G.round&&G.bnow.m===G.mode?G.bnow.b:G.mode==="line"&&TOOLS.includes(p.brush)?"Round":p.brush;
  show(`<div class="ptop">${fake&&!G.memory?`<img src="${picURL(G.target)}" alt="Target">`:""}<div class="t"><b>${own?o.title:fake?cap(G.target):chain?esc(cap(link.text)):imp?"Impostor":esc(cap(G.word))}</b><span class="soft small" id="sub">${own?o.sub:fake?(d.fake?G.print==="hidden"?"The print will vanish":`Hide the ${d.name}`:G.print==="hidden"?"Paint every line":"Finish the picture"):chain?"No letters or numbers":imp?"Blend in":"Don't be too obvious"}</span></div>
- ${prev.length?`<div class="strip">${prev.map(id=>`<button data-a="zoom" data-v="${id}"><img src="${G.cards[id]}" alt="${esc(P(id).name)}'s card"></button>`).join("")}</div>`:""}<div class="clock" id="clk" role="timer"></div></div>
+ ${prev.length?`<div class="strip">${prev.map(id=>`<button data-a="zoom" data-v="${id}"><img src="${G.cards[id]}" alt="${esc(P(id).name)}'s card"></button>`).join("")}</div>`:""}${o.thin?brushBtn(mine):""}<div class="clock" id="clk" role="timer"></div></div>
  <div class="easel"><canvas id="cv" width="${W}" height="${H}" aria-label="Your card. Drag to paint."></canvas></div>
  <div class="tools"><div class="pal">${Object.keys(K).map(k=>`<button data-a="col" data-v="${k}" aria-label="${k==="light"?"light blue":k}" class="${k==="ink"?"on":""}" style="background:${K[k]}"></button>`).join("")}</div>
- ${o.thin?"":`<div class="tbar">${[[14,"Thin"],[34,"Medium"],[76,"Thick"]].map(([s,t],i)=>`<button data-a="size" data-v="${s}" aria-label="${t} brush" class="${i===1?"on":""}"><span class="dot" style="width:${7+i*8}px;height:${7+i*8}px"></span></button>`).join("")}<button data-a="undo" id="undo" disabled>Undo</button>${o.nodone?"":`<button class="go" data-a="done" id="done" disabled>Done</button>`}</div>`}${o.foot||""}</div>`,"paint");
+ ${o.thin?"":`<div class="tbar">${brushBtn(mine)}${[[14,"Thin"],[34,"Medium"],[76,"Thick"]].map(([s,t],i)=>`<button data-a="size" data-v="${s}" aria-label="${t} brush" class="${i===1?"on":""}"><span class="dot" style="width:${7+i*8}px;height:${7+i*8}px"></span></button>`).join("")}<button data-a="undo" id="undo" disabled>Undo</button>${o.nodone?"":`<button class="go" data-a="done" id="done" disabled>Done</button>`}</div>`}${o.foot||""}</div>`,"paint");
  const cv=$("#cv"),x=cv.getContext("2d"),layer=mk(W,H),lx=layer.getContext("2d",{willReadFrequently:true}),ghost=mk(fake?W:1,fake?H:1);
  if(fake)drawPic(ghost.getContext("2d"),d.name,d.print);
- const S=studio={col:K.ink,size:34,hist:[],rec:[],lx,
-  draw(){x.globalAlpha=1;x.fillStyle="#FFFDF5";x.fillRect(0,0,W,H);if(o.base)o.base(x);if(fake&&!S.bare){x.globalAlpha=inkOf()[0];x.drawImage(ghost,0,0);x.globalAlpha=1}x.drawImage(layer,0,0);if(o.over)o.over(x);if(o.guide&&!S.over)o.guide(x);
+ const S=studio={brush:mine,col:K.ink,size:34,hist:[],rec:[],lx,
+  draw(){x.globalAlpha=1;x.fillStyle="#FFFDF5";x.fillRect(0,0,W,H);if(o.base)o.base(x);if(fake&&!S.bare){x.globalAlpha=inkOf()[0];x.drawImage(ghost,0,0);x.globalAlpha=1}x.drawImage(layer,0,0);if(S.op)layDown(x,S.op);if(S.brush==="Mirror"&&!S.over&&!S.clean){x.save();x.strokeStyle="#5CA895";x.globalAlpha=.7;x.lineWidth=4;x.setLineDash([16,16]);x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.restore()}if(o.over)o.over(x);if(o.guide&&!S.over&&!S.clean)o.guide(x);
    if(fake&&!S.bare){x.globalAlpha=bleed(p.id);x.globalCompositeOperation="multiply";x.drawImage(ghost,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1}},
   sync(){["#undo","#done"].forEach(k=>{if($(k))$(k).disabled=!S.hist.length})},
-  finish(){if(S.over)return;S.over=true;clearInterval(timer);if(own){S.draw();studio=null;return o.save(cv.toDataURL("image/jpeg",.82),S.rec,cv)}G.strokes[p.id]=S.rec;if(chain)G.chain.push({by:p.id,type:"art"});S.bare=fake&&G.print==="hidden";S.draw();G.cards[p.id]=cv.toDataURL("image/jpeg",.82);studio=null;wipe(p.col,advance)}};
+  finish(){if(S.over)return;S.lift();S.over=true;clearInterval(timer);if(own){S.draw();studio=null;return o.save(cv.toDataURL("image/jpeg",.82),S.rec,cv)}G.strokes[p.id]=S.rec;if(chain)G.chain.push({by:p.id,type:"art"});S.bare=fake&&G.print==="hidden";S.draw();G.cards[p.id]=cv.toDataURL("image/jpeg",.82);studio=null;wipe(p.col,advance)}};
  S.draw();
- let id=null,last=null,raf=0;
+ let id=null,last=null,raw=null,raf=0;
  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
- const paintTo=q=>{const mv=Math.hypot(q[0]-last[0],q[1]-last[1]),k=S.rec[S.rec.length-1].p,e=k.length;Sfx.brush(mv,p.brush);if(!e||Math.hypot(q[0]-k[e-2],q[1]-k[e-1])>7)k.push(Math.round(q[0]),Math.round(q[1]));dab(lx,p.brush,S.col,S.size,last,q);last=q;if(!raf)raf=requestAnimationFrame(()=>{raf=0;S.draw()})};
- cv.onpointerdown=e=>{if(id!==null||e.button>0||S.locked||S.over||(o.oneLine&&S.rec.length))return;e.preventDefault();id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}
-  if(S.begin)S.begin();S.hist.push(lx.getImageData(0,0,W,H));if(S.hist.length>12)S.hist.shift();last=pos(e);S.rec.push({c:S.col,s:S.size,b:p.brush,p:[]});paintTo(last);S.sync()};
- cv.onpointermove=e=>{if(e.pointerId!==id||S.locked||S.over)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(v=>paintTo(pos(v)))};
- cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===id)id=null};
+ const paintTo=q=>{const mv=Math.hypot(q[0]-last[0],q[1]-last[1]),k=S.rec[S.rec.length-1].p,e=k.length;Sfx.brush(mv,S.brush);if(!e||Math.hypot(q[0]-k[e-2],q[1]-k[e-1])>7)k.push(Math.round(q[0]),Math.round(q[1]));dab(lx,S.brush,S.col,S.size,last,q);last=q;if(!raf)raf=requestAnimationFrame(()=>{raf=0;S.draw()})};
+ cv.onpointerdown=e=>{if(id!==null||e.button>0||S.locked||S.over||(o.oneLine&&S.rec.length))return;e.preventDefault();closeBrushes();id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}
+  if(S.begin)S.begin();S.hist.push(lx.getImageData(0,0,W,H));if(S.hist.length>12)S.hist.shift();last=raw=pos(e);const R=S.rec[S.rec.push({c:S.col,s:S.size,b:S.brush,p:[]})-1],n=last.map(Math.round);if(S.brush==="Fill"){R.p=n;S.clean=true;S.draw();S.clean=false;flood(cv,lx,last[0],last[1]*cv.height/H,S.col);id=null;Sfx.pop();S.draw()}else if(WHOLE[S.brush]){R.p=S.brush==="Shade"?n:[...n,...n];S.op=R;S.draw()}else paintTo(last);S.sync()};
+ const lift=()=>{if(S.op){layDown(lx,S.op);S.op=null;S.draw()}else if(S.brush==="Steady"&&last&&raw&&!S.over){for(let i=0;i<14;i++)paintTo([last[0]+(raw[0]-last[0])*.3,last[1]+(raw[1]-last[1])*.3])}raw=null};S.lift=lift;
+ cv.onpointermove=e=>{if(e.pointerId!==id||S.locked||S.over)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(v=>{const q=pos(v);raw=q;if(S.op){const o=S.op.p;if(S.op.b==="Shade"){if(Math.hypot(q[0]-o[o.length-2],q[1]-o[o.length-1])>5){o.push(...q.map(Math.round));Sfx.brush(9,"Round")}}else{o[2]=Math.round(q[0]);o[3]=Math.round(q[1])}if(!raf)raf=requestAnimationFrame(()=>{raf=0;S.draw()})}else paintTo(S.brush==="Steady"?[last[0]+(q[0]-last[0])*.17,last[1]+(q[1]-last[1])*.17]:q)})};
+ cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===id){id=null;lift()}};
  onResize=()=>{const b=$(".easel"),w=Math.min(b.clientWidth,b.clientHeight*W/H);cv.style.width=w+"px";cv.style.height=w*H/W+"px"};
  cv.style.width=cv.style.height="0";onResize();addEventListener("resize",onResize);
  const X=G.extreme,lazy=X&&!o.secs,secs=lazy?paintFor(p,o.double?3:1):o.secs||Math.round(G.time*(o.double?2:1)*(aided(p)?1.5:1)),sub=$("#sub"),was0=sub.textContent;
@@ -854,9 +861,9 @@ function paint(o){
 function replay(id){
  const f=G.mode==="fake",d=f&&G.deal[id],w=W/2,h=H/2,c=mk(w,h),x=c.getContext("2d"),l=mk(w,h),lx=l.getContext("2d"),g=mk(w,h);lx.scale(.5,.5);
  if(f){const gx=g.getContext("2d");gx.scale(.5,.5);drawPic(gx,d.name,d.print)}
- const segs=[];(G.strokes&&G.strokes[id]||[]).forEach(s=>{for(let i=0;i<s.p.length;i+=2){const b=[s.p[i],s.p[i+1]];segs.push([s,i?[s.p[i-2],s.p[i-1]]:b,b])}});
+ const segs=[];(G.strokes&&G.strokes[id]||[]).forEach(s=>{if(WHOLE[s.b]||s.b==="Fill"){const n=segs.length;for(let k=0;k<7;k++)segs.push([k?null:s]);return}for(let i=0;i<s.p.length;i+=2){const b=[s.p[i],s.p[i+1]];segs.push([s,i?[s.p[i-2],s.p[i-1]]:b,b])}});
  let n=0;const over=GAMES[G.mode]&&GAMES[G.mode].over,comp=()=>{x.globalAlpha=1;x.fillStyle="#FFFDF5";x.fillRect(0,0,w,h);if(f){x.globalAlpha=Math.max(.55,inkOf()[0]);x.drawImage(g,0,0);x.globalAlpha=1}x.drawImage(l,0,0);if(over){x.save();x.scale(.5,.5);over(x);x.restore()};if(f){x.globalAlpha=bleed(id);x.globalCompositeOperation="multiply";x.drawImage(g,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1}};
- comp();return{canvas:c,at(k){const to=Math.round(Math.min(1,Math.max(0,k))*segs.length);if(to===n)return false;if(to<n){lx.clearRect(0,0,W,H);n=0}for(;n<to;n++){const[s,a,b]=segs[n];dab(lx,s.b,s.c,s.s,a,b)}comp();return true}}
+ comp();return{canvas:c,at(k){const to=Math.round(Math.min(1,Math.max(0,k))*segs.length);if(to===n)return false;if(to<n){lx.clearRect(0,0,W,H);n=0}for(;n<to;n++){const[s,a,b]=segs[n];if(!s)continue;if(s.b==="Fill"){comp();flood(c,lx,s.p[0]/2,s.p[1]/2,s.c)}else if(WHOLE[s.b])layDown(lx,s);else dab(lx,s.b,s.c,s.s,a,b)}comp();return true}}
 }
 function advance(){
  G.turn++;
@@ -1068,11 +1075,13 @@ const TITLES={fake:"Spot the fake",imp:"Find the impostor",chain:"Pass it on"},t
 Object.assign(BODY,{Crayon:c=>`<path d="M46 14H74L88 44H32Z" fill="${c}"/><path d="M30 44H90V136H30Z" fill="${c}"/><path d="M30 54H90V60H30ZM30 122H90V128H30Z" fill="#1B2130"/>`,"Spray can":c=>`<path d="M50 14H70V32H50Z" fill="#fff"/><path d="M42 32H78L94 50H26Z" fill="#C9D0D6"/><path d="M26 50H94V136H26Z" fill="${c}"/>`});
 Object.assign(HATS,{Viking:'<path d="M30 36Q32 8 60 8Q88 8 90 36Z" fill="#AEB8C0"/><path d="M30 28Q12 20 14 2Q24 14 36 18ZM90 28Q108 20 106 2Q96 14 84 18Z" fill="#F6EBD3"/>',Chef:'<path d="M36 36V22Q22 16 34 4Q46 -4 60 2Q74 -4 86 4Q98 16 84 22V36Z" fill="#fff"/>',Jester:'<path d="M32 36Q22 14 10 20Q24 -2 50 14L60 0L70 14Q96 -2 110 20Q98 14 88 36Z" fill="#7E4FC4"/>',Pirate:'<path d="M12 34Q30 4 60 6Q90 4 108 34Q60 20 12 34Z" fill="#1B2130"/><circle cx="60" cy="18" r="5" fill="#fff"/>',Unicorn:'<path d="M52 34L60 -4L68 34Z" fill="#F2B521"/><path d="M34 36L38 14L48 32ZM86 36L82 14L72 32Z" fill="#fff"/>'});
 EXTRAS.Wings='<path d="M20 90Q-6 60 2 96Q6 118 24 112ZM100 90Q126 60 118 96Q114 118 96 112Z" fill="#fff"/>';
-const FINISHES=["Clay","Bronze","Silver","Gold","Glitter","Marble","Rainbow"];BRUSHES.push("Dots","Stars","Prism","Neon");
-Object.assign(UNLOCK,{Viking:18,Bronze:18,Dots:18,Chef:22,Silver:22,Stars:22,Jester:27,Gold:27,Crayon2:0,Pirate:33,Glitter:33,Prism:33,Unicorn:40,Marble:40,"Spray can":40,Wings:50,Rainbow:50,Neon:50});delete UNLOCK.Crayon2;
-Object.assign(WHAT,{Viking:"viking helmet",Bronze:"bronze finish",Dots:"dots brush",Chef:"chef's hat",Silver:"silver finish",Stars:"stars brush",Jester:"jester hat",Gold:"gold finish",Pirate:"pirate hat",Glitter:"glitter finish",Prism:"rainbow paint brush",Unicorn:"unicorn horn",Marble:"marble finish","Spray can":"spray can character",Wings:"wings",Rainbow:"rainbow finish",Neon:"neon brush"});
+const FINISHES=["Clay","Bronze","Silver","Gold","Glitter","Marble","Rainbow"];BRUSHES.push("Dots","Stars","Prism","Neon","Steady","Eraser","Ruler","Fill","Circle","Box","Mirror","Shade");
+Object.assign(UNLOCK,{Viking:18,Bronze:18,Dots:18,Chef:22,Silver:22,Stars:22,Jester:27,Gold:27,Crayon2:0,Pirate:33,Glitter:33,Prism:33,Unicorn:40,Marble:40,"Spray can":40,Wings:50,Rainbow:50,Neon:50,Steady:7,Eraser:9,Ruler:11,Fill:13,Circle:14,Box:16,Mirror:20,Shade:24});delete UNLOCK.Crayon2;
+Object.assign(WHAT,{Viking:"viking helmet",Bronze:"bronze finish",Dots:"dots brush",Chef:"chef's hat",Silver:"silver finish",Stars:"stars brush",Jester:"jester hat",Gold:"gold finish",Pirate:"pirate hat",Glitter:"glitter finish",Prism:"rainbow paint brush",Unicorn:"unicorn horn",Marble:"marble finish","Spray can":"spray can character",Wings:"wings",Rainbow:"rainbow finish",Neon:"neon brush",Steady:"steady brush",Eraser:"eraser",Ruler:"ruler",Fill:"paint fill",Circle:"circle maker",Box:"box maker",Mirror:"mirror brush",Shade:"shading brush"});
 // "Crayon" is already a brush everyone has, so the character's unlock is kept apart
 const needs=(k,v)=>k==="body"&&v==="Crayon"?27:k==="brush"&&v==="Crayon"?0:UNLOCK[v]||0;
+// tools that painters with Extra help can use before earning them
+const LENT=["Steady","Eraser","Fill","Circle"],lent=(p,b)=>aided(p)&&LENT.includes(b);
 const RANKS=[[0,"Newcomer"],[1,"Scribbler"],[5,"Dabbler"],[10,"Show-off"],[18,"Bronze Brush"],[22,"Silver Brush"],[27,"Gold Brush"],[33,"Master Forger"],[40,"Grand Master"],[50,"Living Legend"]];
 const rankOf=w=>RANKS.filter(r=>r[0]<=(w||0)).pop()[1];
 const PRIZES=[...Object.entries(UNLOCK).map(([v,n])=>({v,n,k:BODY[v]?"body":HATS[v]!=null?"hat":EXTRAS[v]!=null?"extra":FINISHES.includes(v)?"finish":"brush",name:WHAT[v]})),{v:"Crayon",n:27,k:"body",name:"crayon character"}].sort((a,b)=>a.n-b.n);
@@ -1083,15 +1092,49 @@ function rewards(){
  show(`<div class="bar"><button class="link" data-a="rback">Back</button><span class="soft">${PRIZES.length-left} of ${PRIZES.length} unlocked</span></div><h2>Rewards</h2>
  ${people.length>1?`<div class="voters many">${people.map(q=>`<button data-a="rwho" data-v="${q.id}" class="${q.id===p.id?"on":""}" aria-pressed="${q.id===p.id}">${face(q)}<small>${esc(q.name)}</small></button>`).join("")}</div>`:""}
  <div class="prog"><b>${esc(p.name)}, ${rankOf(w)}</b><span>${w} win${w===1?"":"s"}${next?`. ${toGo(next.n,w)} for the ${next.name}.`:". Everything's unlocked!"}</span>${next?`<i><em style="width:${Math.max(4,100*(w-from)/(next.n-from))}%"></em></i>`:""}</div>
- ${RANKS.slice(1).map(([n,t],i)=>{const hi=(RANKS[i+2]||[1e9])[0],z=PRIZES.filter(q=>q.n>=n&&q.n<hi);return`<div class="tier ${w>=n?"got":""}"><h3>${t}</h3><span>${n} win${n===1?"":"s"}</span><div class="prizes">${z.map(q=>`<div class="${w>=q.n?"got":""}"><img data-z="${PRIZES.indexOf(q)}" alt=""><b>${cap(q.name)}</b><small>${w>=q.n?"Unlocked":q.n===n?toGo(q.n,w):`At ${q.n} wins`}</small></div>`).join("")}</div></div>`}).join("")}
+ ${RANKS.slice(1).map(([n,t],i)=>{const hi=(RANKS[i+2]||[1e9])[0],z=PRIZES.filter(q=>q.n>=n&&q.n<hi);return`<div class="tier ${w>=n?"got":""}"><h3>${t}</h3><span>${n} win${n===1?"":"s"}</span><div class="prizes">${z.map(q=>`<div class="${w>=q.n?"got":lent(p,q.v)?"lent":""}"><img data-z="${PRIZES.indexOf(q)}" alt=""><b>${cap(q.name)}</b><small>${w>=q.n?"Unlocked":lent(p,q.v)?`On loan until ${q.n} wins`:q.n===n?toGo(q.n,w):`At ${q.n} wins`}</small></div>`).join("")}</div></div>`}).join("")}
  ${w?`<button class="btn alt" data-a="rreset" data-v="${p.id}">Reset ${esc(p.name)}'s rewards</button>`:""}${people.filter(q=>q.wins).length>1?`<button class="link" data-a="rreset" data-v="">Reset everyone's rewards</button>`:""}`);
  const im=[...document.querySelectorAll("[data-z]")],step=()=>{const e=im.shift();if(!e||!e.isConnected)return;const z=PRIZES[+e.dataset.z];e.src=z.k==="brush"?brushShot(z.v):Stage.photo({...p,hat:"None",extra:"None",finish:"Clay",[z.k]:z.v})||"data:image/svg+xml,"+encodeURIComponent(flat({...p,photo:null,hat:"None",extra:"None",[z.k]:z.v}).replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"'));requestAnimationFrame(step)};requestAnimationFrame(step);
 }
-const brushShots={};function brushShot(b){if(brushShots[b])return brushShots[b];const c=mk(216,252),x=c.getContext("2d");x.fillStyle=PAPER;x.beginPath();x.roundRect(22,46,172,160,12);x.fill();x.save();x.clip();let q=null;for(let i=0;i<=34;i++){const t=i/34,pt=[48+t*120,126+Math.sin(t*7)*44];dab(x,b,K.blue,30,q||pt,pt);q=pt}x.restore();return brushShots[b]=c.toDataURL()}
+const brushShots={};function brushShot(b){if(brushShots[b])return brushShots[b];const c=mk(216,252),x=c.getContext("2d");x.fillStyle=PAPER;x.beginPath();x.roundRect(22,46,172,160,12);x.fill();x.save();x.clip();demo(x,b,K.blue,30,46,72,124,108);x.restore();return brushShots[b]=c.toDataURL()}
 // back to no wins, taking off anything that had to be earned
 const PLAIN={body:"Tube",hat:"None",extra:"None",finish:"Clay",brush:"Round"};
-function stripRewards(p){p.wins=0;Object.keys(PLAIN).forEach(k=>{if(needs(k,p[k])>0)p[k]=PLAIN[k]})}
+function stripRewards(p){p.wins=0;Object.keys(PLAIN).forEach(k=>{if(needs(k,p[k])>0&&!(k==="brush"&&lent(p,p[k])))p[k]=PLAIN[k]})}
 function forget(id){const b=store.get("board",{});Object.values(b).forEach(w=>delete w[id]);store.set("board",b)}
+/* ---------- tools that make painting easier ---------- */
+// these are laid down in one go when you lift your finger, not dabbed along the way
+const WHOLE={Ruler:1,Circle:1,Box:1,Shade:1},TOOLS=["Eraser","Ruler","Fill","Circle","Box","Mirror"];
+const TIPS={Steady:"Smooths out the wobbles",Eraser:"Rubs out your paint",Ruler:"Drag for a straight line",Fill:"Tap a shape to fill it in",Circle:"Drag out a circle. Thick fills it in",Box:"Drag out a box. Thick fills it in",Mirror:"Paints both sides at once",Shade:"See-through paint for shadows"};
+function layDown(x,o){
+ const p=o.p;x.save();x.strokeStyle=x.fillStyle=o.c;x.lineWidth=o.s;x.lineCap=x.lineJoin="round";x.beginPath();
+ if(o.b==="Shade"){x.globalAlpha=.36;x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()}
+ else{const[a,b,c,d]=p;if(o.b==="Ruler"){x.moveTo(a,b);x.lineTo(c+.1,d);x.stroke()}else{if(o.b==="Circle")x.ellipse((a+c)/2,(b+d)/2,Math.abs(c-a)/2,Math.abs(d-b)/2,0,0,7);else x.rect(Math.min(a,c),Math.min(b,d),Math.abs(c-a),Math.abs(d-b));if(o.s>=60)x.fill();else x.stroke()}}
+ x.restore();
+}
+// flood the area under the finger, judged by what's on show (paint, print and squiggle), and paint it on the layer
+function flood(view,layer,px,py,col){
+ const w=view.width,h=view.height,d=view.getContext("2d").getImageData(0,0,w,h).data;px=Math.min(w-1,Math.max(0,Math.round(px)));py=Math.min(h-1,Math.max(0,Math.round(py)));
+ const o=(py*w+px)*4,R=d[o],G0=d[o+1],B=d[o+2],m=new Uint8Array(w*h),st=[py*w+px],like=k=>{const i=k*4;return Math.abs(d[i]-R)+Math.abs(d[i+1]-G0)+Math.abs(d[i+2]-B)<62};
+ while(st.length){let k=st.pop();if(m[k]||!like(k))continue;const y=(k/w)|0;let a=k,b=k;while(a>y*w&&!m[a-1]&&like(a-1))a--;while(b<y*w+w-1&&!m[b+1]&&like(b+1))b++;for(let i=a;i<=b;i++)m[i]=1;for(const n of[-w,w]){if(y+(n>0?1:-1)<0||y+(n>0?1:-1)>=h)continue;let run=false;for(let i=a+n;i<=b+n;i++){const g=!m[i]&&like(i);if(g&&!run)st.push(i);run=g}}}
+ const c=mk(w,h),x=c.getContext("2d"),im=x.createImageData(w,h),v=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),q=im.data;for(let k=0;k<m.length;k++)if(m[k]){q[k*4]=v[0];q[k*4+1]=v[1];q[k*4+2]=v[2];q[k*4+3]=255}x.putImageData(im,0,0);
+ layer.save();layer.setTransform(1,0,0,1,0,0);const e=w>500?2:1;[[0,0],[e,0],[-e,0],[0,e],[0,-e]].forEach(([a,b])=>layer.drawImage(c,a,b));layer.restore(); // spread a touch, so no pale rim is left
+}
+// a little sample of any brush, inside a box
+function demo(x,b,col,sz,X,Y,w,h){
+ const wave=(f,y0=.5,a=.5)=>{let q=null;for(let i=0;i<=32;i++){const t=i/32,p=[X+t*w,Y+h*(y0+a*.8*Math.sin(t*6.28))];f(q||p,p);q=p}},cx=X+w/2,r=Math.min(w*.32,h*.62),cy=Y+h/2;
+ if(b==="Ruler")return layDown(x,{b,c:col,s:sz*.7,p:[X,Y+h,X+w,Y]});
+ if(b==="Circle"||b==="Box")return[[-1,.22],[1,1]].forEach(([k,f])=>layDown(x,{b,c:col,s:f===1?60:sz*.3,p:[cx+k*r*1.15-r*.85,cy-r*.85,cx+k*r*1.15+r*.85,cy+r*.85]}));
+ if(b==="Fill"){x.fillStyle=col;x.beginPath();x.ellipse(cx,cy,r*1.7,r,0,0,7);x.fill();x.lineWidth=sz*.2;x.strokeStyle=K.ink;x.stroke();return}
+ if(b==="Eraser"){x.fillStyle=col;x.fillRect(X,cy-h*.72,w,h*1.44);return wave((a,c)=>dab(x,"Round",PAPER,sz*.8,a,c))}
+ if(b==="Shade"){[[-.45,-.2],[.05,.25],[.5,-.2]].forEach(([k,j])=>layDown(x,{b,c:col,s:r*1.5,p:[cx+k*w*.7-6,cy+j*h,cx+k*w*.7+6,cy+j*h]}));return}
+ if(b==="Mirror"){for(const k of[-1,1]){let q=null;for(let i=0;i<=20;i++){const t=i/20*5,p=[cx+k*(w*.1+w*.32*Math.abs(Math.sin(t*.8))),cy-h*.6+h*1.2*i/20];dab(x,"Round",col,sz*.6,q||p,p);q=p}}x.save();x.strokeStyle="#5CA895";x.setLineDash([5,5]);x.lineWidth=2;x.beginPath();x.moveTo(cx,cy-h*.9);x.lineTo(cx,cy+h*.9);x.stroke();x.restore();return}
+ wave((a,c)=>dab(x,b,col,sz,a,c));
+}
+/* ---------- swapping brushes while you paint ---------- */
+const chips={};function brushChip(b,col=K.ink){const k=b+col;if(chips[k])return chips[k];const c=mk(180,84),x=c.getContext("2d");x.fillStyle=PAPER;x.fillRect(0,0,180,84);demo(x,b,col,22,24,24,132,36);return chips[k]=c.toDataURL()}
+const myBrushes=p=>{const w=(people.find(q=>q.id===p.id)||p).wins||0;const l=BRUSHES.filter(b=>needs("brush",b)<=w||lent(p,b)||b===p.brush);return G.mode==="line"?l.filter(b=>!TOOLS.includes(b)):l};
+const brushBtn=b=>`<button class="bbtn" data-a="brushes" id="bb" aria-expanded="false" aria-label="Brush: ${b}. Change brush"><img src="${brushChip(b)}" alt=""></button>`;
+function closeBrushes(){const e=$("#bp");if(e){e.remove();$("#bb")&&$("#bb").setAttribute("aria-expanded","false")}}
 const thumbs={},thumbOf=m=>thumbs[m]=thumbs[m]||(GAMES[m]?GAMES[m].thumb():m==="fake"?picURL("cat"):m==="imp"?picURL("mouse",{print:1}):picURL("snail"));
 const tile=(m,text)=>`<button class="mode" data-a="setup" data-v="${m}"><img src="${thumbOf(m)}" alt=""><span><h3>${titleOf(m)}</h3><p>${text||GAMES[m].blurb} <b>${least(m)} to 6</b></p></span></button>`;
 
@@ -1191,7 +1234,7 @@ const A={
  opt(v,k){opts[k]=JSON.parse(v);save();const y=scrollY;setup();scrollTo(0,y)},
  new(){const n=people.length;draft={id:"",name:"",body:Object.keys(BODY)[n%6],col:COLS[n%8],hat:Object.keys(HATS)[(n+1)%6],extra:Object.keys(EXTRAS)[n%6],brush:"Round",help:"Off",wins:0};editor();scrollTo(0,0)},
  edit(v){draft={...people.find(p=>p.id===v)};editor();scrollTo(0,0)},
- dset(v,k){draft[k]=v;editor()},
+ dset(v,k){draft[k]=v;if(k==="help"&&needs("brush",draft.brush)>(draft.wins||0)&&!lent(draft,draft.brush))draft.brush="Round";editor()},
  cancel(){draft=null;people.length?setup():home()},
  savep(){draft.name=draft.name.trim();if(!draft.name){const i=$("#nm");i.placeholder="Type a name first";i.focus();return}
   if(draft.id)people=people.map(p=>p.id===draft.id?draft:p);else{draft.id="p"+Date.now().toString(36)+rnd(999);people.push(draft);if(opts.on.length<6)opts.on.push(draft.id)}save();draft=null;setup()},
@@ -1219,6 +1262,8 @@ const A={
  xstep(v,k){const l=k==="xlook"?LOOKS:PAINTS,i=Math.max(0,l.indexOf(opts[k]));opts[k]=l[Math.min(l.length-1,Math.max(0,i+ +v))];save();const y=scrollY;setup();scrollTo(0,y);const b=$(`[data-a=xstep][data-k=${k}][data-v="${v}"]`);if(b&&!b.disabled)b.focus({preventScroll:true})},
  impflash(){flash("Study these",wall(G.order.slice(0,G.turn)),paint)},
  chainflash(){const l=lastLink();flash("What is this?",`<img class="card" src="${G.cards[l.by]}" alt="">`,()=>{G.seen=G.turn;keep();chainTurn()})},
+ brushes(){if($("#bp"))return closeBrushes();if(!studio)return;const e=document.createElement("div");e.id="bp";e.className="bpick";e.innerHTML=myBrushes(turnOf()).map(b=>`<button data-a="setb" data-v="${b}" class="${b===studio.brush?"on":""}" aria-pressed="${b===studio.brush}"><img src="${brushChip(b,studio.col===K.white?K.ink:studio.col)}" alt=""><small>${b}</small></button>`).join("");$(".tools").prepend(e);$("#bb").setAttribute("aria-expanded","true")},
+ setb(v){if(!studio)return;studio.brush=v;G.bnow={t:G.turn+"/"+G.round,m:G.mode,b:v};const b=$("#bb");b.querySelector("img").src=brushChip(v);b.setAttribute("aria-label",`Brush: ${v}. Change brush`);closeBrushes();studio.draw();if(TIPS[v])toast(TIPS[v])},
  rreset(v){const p=people.find(q=>q.id===v);ask(p?`Reset ${esc(p.name)}'s rewards?`:"Reset everyone's rewards?",`${p?"Their":"All"} wins go back to zero, and every reward has to be earned again. This week's leaderboard stays. You can't undo this.`,"Reset rewards","rreset2");dlg.querySelector("[data-a=rreset2]").dataset.v=v||""},
  rreset2(v){dlg.close();people.filter(q=>!v||q.id===v).forEach(stripRewards);if(draft&&draft.id&&(!v||draft.id===v))stripRewards(draft);save();rewards();toast(v?"Rewards reset":"Everyone's rewards reset")},
  rewards(v){rewardFor=v||rewardFor;rewardBack=draft?editor:home;rewards()},rwho(v){rewardFor=v;rewards()},rback(){rewardBack()},
