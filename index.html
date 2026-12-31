@@ -209,6 +209,16 @@ dialog[open]{animation:sheet .32s var(--glide)}dialog.bye{animation:unsheet .18s
  .tend .btn{min-height:46px}
 }
 .hang.c2 .cap{width:calc(100% + 56px);margin-left:-28px}
+/* 4.4: nine more games */
+.role.long{font-size:clamp(26px,8vw,36px)}
+.picks .on{background:var(--paper);color:var(--ink)}
+.wn.soft{color:var(--mist);font-weight:700}
+.g3{display:flex;flex-direction:column;gap:6px}.g3 b{font-size:18px}
+.trips{display:flex;flex-direction:column;gap:14px}.tripr{background:var(--deep);border-radius:14px;padding:10px 12px 12px}
+.tripr>b{display:flex;align-items:baseline;gap:8px;font-size:19px;margin-bottom:8px}.tripr>b i{font-style:normal;background:var(--sun);color:var(--ink);font-size:14px;font-weight:900;padding:1px 9px;border-radius:4px;transform:rotate(-4deg)}.tripr>b small{margin-left:auto;font-size:14px;font-weight:700;color:var(--mist)}
+.tripr>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tripr button{display:block;padding:0}.tripr span{display:block;font-size:13px;font-weight:700;color:var(--mist);margin-top:4px;text-align:center}.tripr .card{width:100%;display:block}
+dialog .picks button{color:#fff}dialog .picks .on{background:var(--sun);color:var(--ink)}
+.hang.wrap .cap{width:calc(100% + 10px);margin-left:-5px}.hang.wrap .cap .nm{white-space:normal;font-size:12.5px;line-height:1.15;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 </style>
 </head>
 <body>
@@ -501,7 +511,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="4.3";
+const VERSION="4.4";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -784,7 +794,7 @@ function home(){
  show(`<div class="top"><h1 class="logo">Fibs<svg viewBox="0 0 420 42" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0H410Q418 0 414 7Q380 13 352 9Q346 10 346 20Q344 34 337 33Q330 32 331 18Q330 9 318 10L196 12Q190 13 190 24Q188 42 180 41Q172 40 174 22Q173 12 164 12L84 10Q78 11 78 17Q76 25 70 24Q64 22 65 15Q64 9 50 9Q20 11 4 7Q-2 2 4 0Z" fill="#FFC928"/></svg></h1><div class="tr">${snd()}<span class="ver">Version ${VERSION}</span></div></div>
  <div class="v3 shelf"></div>
  ${g?`<div class="saved"><button class="btn" data-a="resume">${g.finished?"Back to your results":`Carry on with ${titleOf(g.mode)}`}</button></div>`:""}
- ${trio("Bluff",["fake","imp","truths"])}${trio("Be silly",["chain","monster","squiggle"])}${trio("Be quick",["clock","line","copy"])}
+ ${trio("Bluff",["fake","imp","truths","odd","whose","daub"])}${trio("Be silly",["chain","monster","squiggle","mash","ink","portrait"])}${trio("Be quick",["clock","line","copy","shrink","three","relay"])}
  <div class="nav"><button class="link" data-a="board">Leaderboard</button><button class="link" data-a="rewards">Rewards</button><button class="link" data-a="help">How to play</button></div>`,"home",{type:"cast",key:"home",people:CAST});
 }
 const PEN='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#A5DDF5" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
@@ -803,7 +813,7 @@ function setup(){
  <div class="set"><div class="head"><h3>Who's playing?</h3><span class="soft small">${n} of 6</span></div>
  <div class="people">${people.map(p=>{const on=opts.on.includes(p.id);return `<div class="person ${on?"on":""}"><button data-a="toggle" data-v="${p.id}" aria-pressed="${on}">${face(p)}<span class="nm">${esc(p.name)}</span></button><span class="tick">${TICK(14)}</span><button class="pen" data-a="edit" data-v="${p.id}" aria-label="Edit ${esc(p.name)}">${PEN}</button></div>`}).join("")}<button class="addp" data-a="new">Add painter</button></div></div>
  <div class="orows">${f?orow("Fakes",seg("level",[["easy","Obvious"],["medium","Tricky"],["hard","Sneaky"]]),tip("level",{easy:"Any lookalike, such as a bus for a boat.",medium:"A mix, leaning towards close lookalikes.",hard:"Only the closest lookalikes, such as a barn for a house."}[opts.level])):""}
- ${X&&m!=="clock"?"":orow(m==="clock"?"Each turn":"Time",seg("time",[[45,"45 sec"],[60,"60 sec"],[90,"90 sec"],...(m==="clock"?[]:[[0,"No limit"]])]),g&&g.timeNote)}
+ ${(X&&m!=="clock")||(g&&g.notime)?"":orow(m==="clock"?"Each turn":"Time",seg("time",[[45,"45 sec"],[60,"60 sec"],[90,"90 sec"],...(m==="clock"?[]:[[0,"No limit"]])]),g&&g.timeNote)}
  ${ch||(g&&!g.rounds&&!g.laps)?"":orow(g&&g.laps?"Turns each":"Rounds",seg("rounds",[[1,"1"],[2,"2"],[3,"3"],[5,"5"]]))}
  ${extremeSet()}
  ${more?`<details class="more" data-keep="more${m}" ${OPEN["more"+m]?"open":""}><summary>More options<span>${sum.filter(Boolean).join(", ")}</span></summary>${more}</details>`:""}</div>
@@ -874,7 +884,7 @@ function nextRound(){
 }
 function passOn(){
  keep();const p=P(G.order[G.turn]),v=G.step==="vote",nx=G.order[G.turn+1]&&G.order[G.turn+1]!==p.id?P(G.order[G.turn+1]):null,open=GAMES[G.mode]&&GAMES[G.mode].open;
- show(`${gameBar()}<div class="stage"><div class="v3"></div><div class="passto" style="--p:${p.col}"><small>Pass to</small><h2 class="who">${esc(p.name)}</h2></div><p>${v?"Time to vote in secret.":open?"Everyone else, get ready to guess.":"Everyone else, look away."}${nx?` <span class="soft">Then it's ${esc(nx.name)}.</span>`:""}</p></div>
+ show(`${gameBar()}<div class="stage"><div class="v3"></div><div class="passto" style="--p:${p.col}"><small>Pass to</small><h2 class="who">${esc(p.name)}</h2></div><p>${v?"Time to vote in secret.":GAMES[G.mode]&&GAMES[G.mode].pass?GAMES[G.mode].pass():open?"Everyone else, get ready to guess.":"Everyone else, look away."}${nx?` <span class="soft">Then it's ${esc(nx.name)}.</span>`:""}</p></div>
  <button class="btn" data-a="${v?"vote":"role"}">I'm ${esc(p.name)}</button>`,"fit",{type:"hero",people:[p]});
 }
 function role(){
@@ -947,39 +957,41 @@ function paint(o){
  ${o.thin?"":`<div class="tbar">${brushBtn(mine)}<div class="sizes">${[[14,"Thin"],[34,"Medium"],[76,"Thick"]].map(([s,t],i)=>`<button data-a="size" data-v="${s}" aria-label="${t} brush" class="${i===1?"on":""}"><span class="dot" style="width:${8+i*8}px;height:${8+i*8}px"></span></button>`).join("")}</div>${o.nodone?`<button class="btn alt" data-a="undo" id="undo" disabled style="flex:0 0 84px;min-height:46px;box-shadow:none;font-size:17px;padding:0">Undo</button>`:""}</div>`}
  ${o.nodone?"":`<div class="tend"><button class="btn alt" data-a="undo" id="undo" disabled>Undo</button><button class="btn" data-a="done" id="done" disabled>Done</button></div>`}${o.foot||""}</div>`,"paint");
  if(secret){const c=$("#chk"),off=()=>{c.classList.remove("open");c.textContent="Hold to check"},on=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}c.classList.add("open");c.textContent=imp?"You're the impostor":cap(G.word)};c.onpointerdown=on;c.onpointerup=c.onpointercancel=c.onblur=off;c.onkeydown=e=>{if(e.key===" "||e.key==="Enter")on(e)};c.onkeyup=off}
- const surface=()=>{const c=mk(W*Q,H*Q);c.getContext("2d",{willReadFrequently:true}).scale(Q,Q);return c},cv=$("#cv"),x=cv.getContext("2d"),layer=surface(),lx=layer.getContext("2d"),base=surface(),bx=base.getContext("2d"),ghost=fake?surface():null;x.scale(Q,Q);
+ const surface=()=>{const c=mk(W*Q,H*Q);c.getContext("2d",{willReadFrequently:true}).scale(Q,Q);return c},cv=$("#cv"),x=cv.getContext("2d"),layer=surface(),lx=layer.getContext("2d"),base=surface(),bx=base.getContext("2d"),ghost=fake?surface():null,fxc=o.fade?surface():null,fx=fxc&&fxc.getContext("2d"); // fxc: invisible ink shows only the last moment's paint
+ const fxRaw=f=>{fx.save();fx.setTransform(1,0,0,1,0,0);f();fx.restore()};x.scale(Q,Q);
  if(fake)drawPic(ghost.getContext("2d"),d.name,d.print);
  let id=null,last=null,raw=null,raf=0,moved=0,R=null;
  const S=studio={brush:mine,col:K.ink,size:34,hist:[],rec:[],lx,
-  draw(){x.globalAlpha=1;x.fillStyle=PAPER;x.fillRect(0,0,W,H);if(o.base)o.base(x);if(fake&&!S.bare){x.globalAlpha=inkOf()[0];x.drawImage(ghost,0,0,W,H);x.globalAlpha=1}x.drawImage(layer,0,0,W,H);if(S.op)layDown(x,S.op);if(S.brush==="Mirror"&&!S.over&&!S.clean){x.save();x.strokeStyle="#5CA895";x.globalAlpha=.7;x.lineWidth=4;x.setLineDash([16,16]);x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.restore()}if(o.over)o.over(x);if(o.guide&&!S.over&&!S.clean)o.guide(x);
+  draw(){x.globalAlpha=1;x.fillStyle=PAPER;x.fillRect(0,0,W,H);if(o.base)o.base(x);if(fake&&!S.bare){x.globalAlpha=inkOf()[0];x.drawImage(ghost,0,0,W,H);x.globalAlpha=1}x.drawImage(fxc&&!S.over&&!S.clean?fxc:layer,0,0,W,H);if(S.op)layDown(x,S.op);if(S.brush==="Mirror"&&!S.over&&!S.clean){x.save();x.strokeStyle="#5CA895";x.globalAlpha=.7;x.lineWidth=4;x.setLineDash([16,16]);x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();x.restore()}if(o.over)o.over(x);if(o.guide&&!S.over&&!S.clean)o.guide(x);
    if(fake&&!S.bare){x.globalAlpha=bleed(p.id);x.globalCompositeOperation="multiply";x.drawImage(ghost,0,0,W,H);x.globalCompositeOperation="source-over";x.globalAlpha=1}},
   sync(){const u=$("#undo"),f=$("#done");if(u)u.disabled=!S.hist.length;if(f)f.disabled=!S.rec.length},
   undo(){if(id!==null||!S.hist.length)return;const h=S.hist.pop();S.rec.pop();lx.putImageData(h.img,h.X,h.Y);bx.putImageData(h.img,h.X,h.Y);S.draw();S.sync()},
   stash(){if(S.over||studio!==S||!S.rec.length&&!o.onhide)return;G.wip={k:key,rec:S.rec,left:S.end?Math.max(1,(S.end-(held||Date.now()))/1000):wip&&wip.left||0};if(o.onhide&&S.end)o.onhide((S.end-(held||Date.now()))/1000);keep()},
-  finish(){if(S.over)return;if(id!==null){id=null;settleStroke()}S.over=true;clearInterval(timer);G.wip=null;S.bare=!own&&fake&&G.print==="hidden";S.draw();const u=exportCard(cv,H);studio=null;[layer,base,ghost].forEach(c=>{if(c)c.width=0});
+  finish(){if(S.over)return;if(id!==null){id=null;settleStroke()}S.over=true;clearInterval(timer);G.wip=null;S.bare=!own&&fake&&G.print==="hidden";S.draw();const u=exportCard(cv,H);studio=null;[layer,base,ghost,fxc].forEach(c=>{if(c)c.width=0});
    if(own)return o.save(u,S.rec,cv);G.strokes[p.id]=S.rec;if(chain)G.chain.push({by:p.id,type:"art"});G.cards[p.id]=u;wipe(p.col,advance)}};
  const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]},later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(!S.over)S.draw()})};
- const paintTo=q=>{const mv=Math.hypot(q[0]-last[0],q[1]-last[1]),k=R.p,e=k.length;Sfx.brush(mv,S.brush);if(!e||Math.hypot(q[0]-k[e-2],q[1]-k[e-1])>7)k.push(Math.round(q[0]),Math.round(q[1]));dab(lx,R.b,R.c,R.s,last,q);last=q;later()};
+ const paintTo=q=>{const mv=Math.hypot(q[0]-last[0],q[1]-last[1]),k=R.p,e=k.length;Sfx.brush(mv,S.brush);if(!e||Math.hypot(q[0]-k[e-2],q[1]-k[e-1])>7)k.push(Math.round(q[0]),Math.round(q[1]));dab(lx,R.b,R.c,R.s,last,q);if(fx&&R.b!=="Eraser")dab(fx,R.b,R.c,R.s,last,q);last=q;later()};
  // remember the patch this stroke touched, then fold it into the base
  const fold=()=>{const k=R.p,pad=R.s*1.15+14;let a=0,b=0,c=W,e=H;if(R.b!=="Fill"){const xs=k.filter((_,i)=>!(i%2)),ys=k.filter((_,i)=>i%2);b=Math.min(...ys)-pad;e=Math.max(...ys)+pad;if(R.b!=="Mirror"){a=Math.min(...xs)-pad;c=Math.max(...xs)+pad}}
   const X=Math.max(0,Math.floor(a*Q)),Y=Math.max(0,Math.floor(b*Q)),w=Math.min(layer.width,Math.ceil(c*Q))-X,h=Math.min(layer.height,Math.ceil(e*Q))-Y;
   if(w>0&&h>0){S.hist.push({X,Y,img:bx.getImageData(X,Y,w,h)});bx.putImageData(lx.getImageData(X,Y,w,h),X,Y)}else S.hist.push({X:0,Y:0,img:bx.getImageData(0,0,1,1)});
   let m=0;for(let i=S.hist.length-1;i>=0;i--){m+=S.hist[i].img.data.length;if(m>42e6||S.hist.length-i>40){S.hist.splice(0,i+1);break}}};
  const drop=()=>{id=null;S.op=null;S.rec.pop();R=null;lx.clearRect(0,0,W,H);lx.drawImage(base,0,0,W,H);S.draw();S.sync()};
- const settleStroke=()=>{if(!R)return;if(S.op){layDown(lx,S.op);S.op=null}else if(R.b==="Steady"&&raw)for(let i=0;i<14;i++)paintTo([last[0]+(raw[0]-last[0])*.3,last[1]+(raw[1]-last[1])*.3]);raw=null;fold();R=null;S.draw();S.sync()};
+ const settleStroke=()=>{if(!R)return;if(S.op){layDown(lx,S.op);if(fx)layDown(fx,S.op);S.op=null}else if(R.b==="Steady"&&raw)for(let i=0;i<14;i++)paintTo([last[0]+(raw[0]-last[0])*.3,last[1]+(raw[1]-last[1])*.3]);raw=null;fold();R=null;S.draw();S.sync()};
  cv.onpointerdown=e=>{if(e.button>0||S.locked||S.over)return;e.preventDefault();
   if(id!==null){if(moved<14&&!o.oneLine)drop();else return} // a resting palm gives way to the finger that's drawing
   if(o.oneLine&&S.rec.length)return;closeBrushes();id=e.pointerId;moved=0;try{cv.setPointerCapture(id)}catch(_){}if(S.begin)S.begin();
   last=raw=pos(e);R={c:S.col,s:S.size,b:S.brush,p:[]};S.rec.push(R);const n=last.map(Math.round);
-  if(R.b==="Fill"){R.p=n;id=null;S.clean=true;S.draw();S.clean=false;flood(cv,lx,last[0]*Q,last[1]*Q,S.col);Sfx.pop();fold();R=null;S.draw();S.sync()}else if(WHOLE[R.b]){R.p=R.b==="Shade"?n:[...n,...n];S.op=R;S.draw()}else paintTo(last)};
+  if(R.b==="Fill"){R.p=n;id=null;S.clean=true;S.draw();S.clean=false;flood(cv,lx,last[0]*Q,last[1]*Q,S.col);Sfx.pop();if(fx)fxRaw(()=>{fx.clearRect(0,0,fxc.width,fxc.height);fx.drawImage(layer,0,0);fx.globalCompositeOperation="destination-out";fx.drawImage(base,0,0)});fold();R=null;S.draw();S.sync()}else if(WHOLE[R.b]){R.p=R.b==="Shade"?n:[...n,...n];S.op=R;S.draw()}else paintTo(last)};
  cv.onpointermove=e=>{if(e.pointerId!==id||S.locked||S.over)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(v=>{const q=pos(v);moved+=Math.hypot(q[0]-raw[0],q[1]-raw[1]);raw=q;if(S.op){const k=S.op.p;if(S.op.b==="Shade"){if(Math.hypot(q[0]-k[k.length-2],q[1]-k[k.length-1])>5){k.push(...q.map(Math.round));Sfx.brush(9,"Round")}}else{k[2]=Math.round(q[0]);k[3]=Math.round(q[1])}later()}else paintTo(R.b==="Steady"?[last[0]+(q[0]-last[0])*.17,last[1]+(q[1]-last[1])*.17]:q)})};
  cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId!==id)return;id=null;if(o.oneLine&&!S.locked&&(moved<40||e.type==="pointercancel")){drop();return toast("Keep your finger down and draw in one go")}settleStroke()};
  onResize=()=>{const b=$(".easel"),w=Math.min(b.clientWidth,b.clientHeight*W/H);cv.style.width=w+"px";cv.style.height=w*H/W+"px"};
  cv.style.width=cv.style.height="0";onResize();addEventListener("resize",onResize);
  const wip=G.wip&&G.wip.k===key?G.wip:null;G.wip=null;if(wip&&wip.rec.length){wip.rec.forEach(s=>{paintRec(lx,()=>{S.clean=true;S.draw();S.clean=false},s);S.rec.push(s);R=s;fold();R=null});bx.drawImage(layer,0,0,W,H)}
  S.draw();S.sync();
+ if(fx){let t0=performance.now();const fade=t=>{if(studio!==S||S.over)return;if(t-t0>=50){t0=t;fxRaw(()=>{fx.globalCompositeOperation="destination-out";fx.fillStyle="rgba(0,0,0,.13)";fx.fillRect(0,0,fxc.width,fxc.height)});S.draw()}requestAnimationFrame(fade)};requestAnimationFrame(fade)}
  // the clock starts on the first touch, and waits while a sheet is open or the app is in the background
- const X=G.extreme,lazy=!o.secs;let secs=!lazy?o.secs:X?paintFor(p,o.double?3:1):Math.round(G.time*(o.double?2:1)*(aided(p)?1.5:1)),held=0;if(wip&&wip.left&&lazy)secs=wip.left;const sub=$("#sub"),was0=sub.textContent;
+ const X=G.extreme,lazy=!o.secs;let secs=!lazy?o.secs:o.fixed?o.fixed:X?paintFor(p,o.double?3:1):Math.round(G.time*(o.double?2:1)*(aided(p)?1.5:1)),held=0;if(wip&&wip.left&&lazy)secs=wip.left;const sub=$("#sub"),was0=sub.textContent;
  if(lazy&&X&&!secret)sub.textContent="Clock starts when you touch the card";
  if(X&&o.secs)S.begin=()=>{S.begin=null;let left=paintFor(p)*1000,t=Date.now();const wait=setInterval(()=>{const now=Date.now();if(!dlg.open&&!document.hidden)left-=now-t;t=now;if(studio!==S)return clearInterval(wait);if(left<=0){clearInterval(wait);if(id!==null){id=null;settleStroke()}S.locked=true;sub.textContent="Your brush is dry! Keep guessing";Sfx.thud()}},50)};
  if(secs){let was=0,end=lazy?0:Date.now()+secs*1000;const k=$("#clk"),tick=S.tick=()=>{if(!end)return;if(dlg.open||document.hidden){held=held||Date.now();return}if(held){S.end=end+=Date.now()-held;held=0}const left=Math.max(0,(end-Date.now())/1000),n=Math.ceil(left);if(n<=5&&n>0&&n!==was)Sfx.tick();was=n;k.textContent=X&&lazy?left.toFixed(1):n;k.classList.toggle("low",n<=(X&&lazy?3:10));if(!left){if(o.timeout){clearInterval(timer);if(id!==null){id=null;settleStroke()}o.timeout()}else S.finish()}};S.end=end;
@@ -1070,7 +1082,7 @@ function answersImp(){
  if(!ask){countUp();buildWall().catch(()=>{})}
 }
 const scoreList=()=>`<div class="list">${[...G.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div style="--i:${i}" class="row">${face(p)}<span class="nm">${esc(p.name)}</span><i>${G.gain[p.id]>0?"+":""}${G.gain[p.id]||""}</i><b data-from="${p.score-G.gain[p.id]}" data-to="${p.score}">${p.score}</b></div>`).join("")}</div>`;
-const AWARDS=[["funny","Class clown",n=>`got ${n} funniest vote${n>1?"s":""}`],["clever","Big brain",n=>`got ${n} cleverest vote${n>1?"s":""}`],["sniffed","Fib detector",n=>`spotted ${n} fib${n>1?"s":""}`],["close","Best memory",()=>"painted closest to the real thing"],["guessed","Quickest guesser",n=>`guessed ${n} first`],["fooled","Best liar",n=>`fooled people ${times(n)}`],["caught","Sharpest eye",n=>`caught ${n} fake${n>1?"s":""}`],["escaped","Smoothest impostor",n=>`got away ${times(n)}`],["spotted","Best detective",n=>`spotted an impostor ${times(n)}`],["missed","Most gullible",n=>`fell for ${n} fake${n>1?"s":""}`],["framed","Most wrongly accused",n=>`was doubted ${times(n)} while honest`],["suspect","Shiftiest innocent",n=>`was accused ${times(n)}`]];
+const AWARDS=[["funny","Class clown",n=>`got ${n} funniest vote${n>1?"s":""}`],["clever","Big brain",n=>`got ${n} cleverest vote${n>1?"s":""}`],["sniffed","Fib detector",n=>`spotted ${n} fib${n>1?"s":""}`],["votes","Crowd favourite",n=>`got ${n} vote${n>1?"s":""}`],["close","Best memory",()=>"painted closest to the real thing"],["guessed","Quickest guesser",n=>`guessed ${n} first`],["fooled","Best liar",n=>`fooled people ${times(n)}`],["caught","Sharpest eye",n=>`caught ${n} fake${n>1?"s":""}`],["escaped","Smoothest impostor",n=>`got away ${times(n)}`],["spotted","Best detective",n=>`spotted an impostor ${times(n)}`],["missed","Most gullible",n=>`fell for ${n} fake${n>1?"s":""}`],["framed","Most wrongly accused",n=>`was doubted ${times(n)} while honest`],["suspect","Shiftiest innocent",n=>`was accused ${times(n)}`]];
 const times=n=>n===1?"once":n===2?"twice":n+" times";
 function awards(){ // up to three, shared around where there's a tie
  const had=[];return AWARDS.flatMap(([k,t,f])=>{const best=Math.max(0,...G.players.map(p=>(p.st||{})[k]||0));if(!best||had.length>=3)return[];const c=G.players.filter(p=>(p.st||{})[k]===best),w=c.find(p=>!had.includes(p.id))||c[0];had.push(w.id);return[{p:w,t,d:f(best)}]})}
@@ -1104,7 +1116,7 @@ function secretWord(word,line,note){
  h.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();open()}};h.onkeyup=h.onblur=()=>{if(!G.extreme)off()};
 }
 /* extreme mode: a flash of a look, and seconds to paint. The paint clock starts on the first touch. */
-const LOOKS=[.3,.5,1,1.5,2,3,5,10],PAINTS=[2,3,4,5,6,8,10,12,15,20,30],HASLOOK=["fake","imp","chain","clock","line","copy"];
+const LOOKS=[.3,.5,1,1.5,2,3,5,10],PAINTS=[2,3,4,5,6,8,10,12,15,20,30],HASLOOK=["fake","imp","chain","clock","line","copy","odd","daub","three","relay"];
 const secsText=n=>`${n} second${n===1?"":"s"}`,lookFor=p=>(G.extreme?G.xlook:5)*(aided(p)?2:1),paintFor=(p,x=1)=>Math.round(G.xpaint*x*(aided(p)?1.5:1)*10)/10;
 function flash(head,html,then){
  const t=lookFor(turnOf());show(`${gameBar()}<div class="stage"><h2>${head}</h2><div class="flash"><p class="ready">Ready\u2026</p><div class="shot">${html}</div></div></div>`,"wide");
@@ -1114,8 +1126,8 @@ function flash(head,html,then){
 }
 function extremeSet(){
  const look=HASLOOK.includes(setupMode),step=(k,l,label)=>{const i=l.indexOf(opts[k]);return`<div class="step"><span>${label}</span><button data-a="xstep" data-k="${k}" data-v="-1" ${i<=0?"disabled":""} aria-label="Less time">\u2212</button><b>${opts[k]}<small> sec</small></b><button data-a="xstep" data-k="${k}" data-v="1" ${i>=l.length-1?"disabled":""} aria-label="More time">+</button></div>`};
- const what={fake:"One quick look at the target.",imp:"One quick look at the paintings before yours.",chain:"One quick look at the painting before you guess.",clock:"One quick look at each word, and your brush dries up fast.",line:"One quick look at the word.",copy:"One quick look at the picture.",truths:"The time is for each strip, so you get three times this.",squiggle:"Turn the squiggle into something, fast.",monster:"Hardly any time for each part."}[setupMode];
- return orow("Extreme",seg("extreme",[[false,"Off"],[true,"On"]]),opts.extreme?what:"")+(opts.extreme?`${look?step("xlook",LOOKS,setupMode==="clock"||setupMode==="line"?"See the word for":"Look for"):""}${step("xpaint",PAINTS,setupMode==="truths"?"Paint each strip for":"Paint for")}`:"");
+ const what={fake:"One quick look at the target.",imp:"One quick look at the paintings before yours.",chain:"One quick look at the painting before you guess.",clock:"One quick look at each word, and your brush dries up fast.",line:"One quick look at the word.",copy:"One quick look at the picture.",truths:"The time is for each strip, so you get three times this.",squiggle:"Turn the squiggle into something, fast.",monster:"Hardly any time for each part.",odd:"One quick look at your word.",daub:"One quick look at the word.",three:"One quick look at the words, and three times this to paint them.",relay:"One quick look at the word, and this long for each go.",shrink:"This long, then half, then a quarter.",ink:"Fading paint and hardly any time."}[setupMode];
+ return orow("Extreme",seg("extreme",[[false,"Off"],[true,"On"]]),opts.extreme?what:"")+(opts.extreme?`${look?step("xlook",LOOKS,["clock","line","odd","daub","three","relay"].includes(setupMode)?"See the word for":"Look for"):""}${step("xpaint",PAINTS,setupMode==="truths"?"Paint each strip for":"Paint for")}`:"");
 }
 /* squiggles */
 function squiggle(){const n=5+rnd(3),a=[];let x=200+rnd(400),y=260+rnd(440),t=Math.random()*6.28;for(let i=0;i<n;i++){a.push([Math.round(x),Math.round(y)]);t+=(Math.random()<.5?-1:1)*(.7+Math.random()*1.5);const d=150+rnd(170);x+=Math.cos(t)*d;y+=Math.sin(t)*d;if(x<130||x>670){x=Math.min(670,Math.max(130,x));t=Math.PI-t}if(y<170||y>790){y=Math.min(790,Math.max(170,y));t=-t}}return a}
@@ -1200,6 +1212,137 @@ const GAMES={
   after(){this.results()},results(){if(G.step!=="result")G.order.forEach(i=>{G.gain[i]=Math.round(G.pct[i]/10);inc(P(i),"close",G.pct[i])});settle();const top=Math.max(...G.order.map(i=>G.pct[i])),o=[...G.order].sort((a,b)=>G.pct[b]-G.pct[a]);resultPage(top<35?"Well, that was tricky":`${names(o.filter(i=>G.pct[i]===top))} ${o.filter(i=>G.pct[i]===top).length>1?"were":"was"} closest`,"The app's marks for shape, colour and size.",hung([{src:picURL(G.target),name:"The real thing",note:cap(G.target)},...o.map(c=>({id:c,src:G.cards[c],name:esc(P(c).name),stamp:G.pct[c]+"%",ok:G.pct[c]===top}))],G.order.length===3))},
   wall:()=>({title:`Copycat: ${G.target}`,items:[{src:picURL(G.target),name:"The real thing"},...G.order.map(c=>({src:G.cards[c],name:P(c).name,lab:G.pct[c]+"%"}))]})}
 };
+/* ---------- nine more games: three for each shelf ---------- */
+const PAIRS=[["cat","fox"],["rabbit","mouse"],["whale","dolphin"],["shark","dolphin"],["bear","koala"],["bee","ladybird"],["frog","turtle"],["duck","penguin"],["lion","tiger"],["horse","zebra"],["wolf","dog"],["crocodile","lizard"],["bat","bird"],["ghost","jellyfish"],["apple","tomato"],["cake","doughnut"],["pizza","pancake"],["burger","sandwich"],["banana","croissant"],["carrot","ice cream"],["sun","moon"],["tree","broccoli"],["flower","lollipop"],["mug","teapot"],["spoon","fork"],["candle","torch"],["sock","boot"],["crown","party hat"],["kite","flag"],["drum","bucket"],["guitar","violin"],["glasses","binoculars"],["house","barn"],["tent","igloo"],["castle","lighthouse"],["car","lorry"],["bus","train"],["boat","submarine"],["rocket","helicopter"],["scooter","bicycle"],["wizard","witch"],["pirate","knight"],["planet","football"],["umbrella","mushroom"]];
+const MTHING=["a cat","a penguin","a dinosaur","a robot","a granny","a shark","a giraffe","a snowman","a pirate","a cow","an octopus","a wizard","a T. rex","a sheep","a ghost","a hedgehog","a kiwi","a baby","a knight","an alien","a goldfish","a sloth"],MSCENE=["on a skateboard","in a bathtub","eating spaghetti","wearing a top hat","on the moon","doing the dishes","at the dentist","riding a bike","stuck in a tree","playing the drums","in a tiny car","on a trampoline","walking a dog","at a disco","flying a kite","doing yoga","on a surfboard","mowing the lawn","at the supermarket","blowing bubbles","in a hot air balloon","juggling fish"];
+const picWord=()=>{const all=PICS.flatMap(g=>Object.keys(g)),l=all.filter(n=>!G.used.includes(n)),w=pick(l.length?l:all);G.used.push(w);return w};
+const secsOf=(p,s,f=1)=>G.extreme?Math.max(1,paintFor(p,f)):Math.round(s*(aided(p)?1.5:1)*10)/10,painted=()=>!!G.cards[turnOf().id];
+const say=(head,word,line,btn="Start painting")=>show(`${gameBar()}<div class="stage"><h2>${head}</h2>${word?`<div class="role ${word.length>16?"long":""}">${esc(cap(word))}</div>`:""}<p>${line}</p></div><button class="btn" data-a="gpaint">${btn}</button>`);
+const hangUp=(id,o)=>paint({...o,save(u,st){G.cards[id]=u;G.strokes[id]=st;wipe(P(id).col,advance)}});
+// vote for a favourite (or two kinds of favourite) on the shared wall
+const FAV={
+ has:v=>(G.votes[v]||[])[G.aw]!=null,
+ page(head,hint,label){const a=GAMES[G.mode].awards;G.aw=G.aw||0;G.players.forEach(p=>G.votes[p.id]=Array.isArray(G.votes[p.id])?G.votes[p.id]:[]);hangPage({head,hint,top:a.length>1?`<div class="seg aw">${a.map((t,i)=>`<button data-a="gaward" data-v="${i}">${t}</button>`).join("")}</div>`:"",label,cell:c=>`<button class="hit" data-a="gvote" data-v="${c}" aria-label="${label(c)}"><img class="card" src="${G.cards[c]}" alt=""></button>`});if(GAMES[G.mode].wrap)$(".hang").classList.add("wrap")},
+ sync(){const a=GAMES[G.mode].awards;voterSync(FAV.has);document.querySelectorAll(".aw button").forEach(b=>{const on=+b.dataset.v===G.aw;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  document.querySelectorAll(".hang .fr").forEach(f=>{const c=f.dataset.c,b=f.querySelector(".hit"),on=G.votes[G.voter][G.aw]===c;b.disabled=c===G.voter;f.classList.toggle("on",on);b.setAttribute("aria-pressed",on);f.querySelector(".by").innerHTML=G.order.filter(v=>v!==G.voter&&G.votes[v][G.aw]===c).map(v=>face(P(v))).join("")});
+  tallyText(G.players.map(p=>p.id).filter(i=>a.some((_,k)=>G.votes[i][k]==null)))},
+ tally(){const g=GAMES[G.mode];G.order.forEach(v=>G.votes[v].forEach((c,k)=>{G.gain[c]+=1;inc(P(c),g.stats[k])}))},
+ count:k=>c=>G.order.filter(v=>G.votes[v][k]===c).length,
+ results(head,sub,name,by){const a=GAMES[G.mode].awards,f=a.map((_,k)=>FAV.count(k)),mx=f.map(h=>Math.max(...G.order.map(h)));
+  resultPage(head,sub,hung(G.order.map(c=>{const w=a.filter((_,k)=>mx[k]&&f[k](c)===mx[k]);return{id:c,src:G.cards[c],name:name(c),stamp:w.length>1?"Both!":w[0]||"",ok:w[0]===a[0],note:(by?`By ${esc(P(c).name)}. `:"")+(a.length>1?a.map((t,k)=>`${f[k](c)} ${t.toLowerCase()}`).join(", "):`${f[0](c)} vote${f[0](c)===1?"":"s"}`)}}),G.order.length===4))}
+};
+const FAVM={has:FAV.has,sync:FAV.sync,tally:FAV.tally};
+const GAMES2={
+ odd:{name:"Odd word out",min:3,rounds:true,awards:["Odd one out"],blurb:"Everyone paints the same word, except one of you. Nobody knows who, not even them.",how:"Everyone gets a secret word to paint. One painter's word is slightly different, like a fox instead of a cat, and nobody is told who. When the paintings go up, each person picks the one that doesn't belong. Spot the odd one: 2 points. The odd one gets 1 point for everyone who misses them.",
+  thumb:()=>sheet(x=>{x.save();x.scale(.5,.5);x.translate(0,120);drawPic(x,"cat");x.translate(800,0);drawPic(x,"cat");x.translate(-400,840);drawPic(x,"fox");x.restore()}),
+  deal(){const l=PAIRS.filter(p=>!G.used.includes(p[0]+p[1])),p=pick(l.length?l:PAIRS),f=rnd(2);G.used.push(p[0]+p[1]);G.word=p[f];G.oddw=p[1-f];G.oddId=pick(G.order);G.aw=0},
+  turn(){if(painted())return advance();secretWord(turnOf().id===G.oddId?G.oddw:G.word,"Paint it. One of you has a slightly different word, and it could be you.")},
+  paint(){hangUp(turnOf().id,{title:"Odd word out",sub:"Paint your secret word"})},
+  after(){FAV.page("Whose word was different?","Tap a voter, then the painting that doesn't belong. Not your own!",c=>esc(P(c).name))},
+  has:FAV.has,sync:FAV.sync,tally(){G.order.forEach(v=>{if(v===G.oddId)return;if(G.votes[v][0]===G.oddId){G.gain[v]+=2;inc(P(v),"caught")}else{G.gain[G.oddId]+=1;inc(P(G.oddId),"fooled")}})},
+  results(){settle();const o=G.oddId;resultPage(`${esc(P(o).name)} had the odd word`,`Everyone else painted <b>${esc(G.word)}</b>. ${esc(P(o).name)} had <b>${esc(G.oddw)}</b>.`,hung(G.order.map(c=>{const by=G.order.filter(v=>G.votes[v][0]===c);return{id:c,src:G.cards[c],name:esc(P(c).name),stamp:c===o?"Odd one":"",note:by.length?`Picked by ${names(by)}`:"Nobody picked them"}}),G.order.length===4))},
+  wall:()=>({title:`Odd word out: ${G.word}, and one ${G.oddw}`,items:G.order.map(c=>({src:G.cards[c],name:P(c).name,lab:c===G.oddId?"Odd one":"",bad:true}))})},
+ whose:{name:"Whose brush?",min:3,rounds:true,blurb:"Everyone paints the same thing. Then guess who painted which, so disguise your style.",how:"Everyone paints the same word in secret. Then the phone goes round again and each person matches the other paintings to their painters. Each one you get right: 1 point. Each person who gets yours wrong: 1 point to you, so paint like somebody else.",
+  thumb:()=>picURL("paintbrush",0,1),pass:()=>G.turn<G.players.length?"Everyone else, look away.":"Time to guess, in secret.",
+  deal(){G.word=picWord();const o=G.order;G.shuf=shuffle(o);G.order=[...o,...o]},
+  turn(){const me=turnOf().id,n=G.players.length;if(G.turn<n)return painted()?advance():say("Disguise your style",G.word,"Everyone paints this. Later the others guess which one is yours, so paint like somebody else.");
+   const l=G.shuf.filter(c=>c!==me);G.votes[me]=G.votes[me]||{};
+   show(`${gameBar()}<div><h2>Who painted these?</h2><p class="hint" style="margin-top:4px">Everyone painted ${esc(G.word)}. Tap a painting, then its painter.</p></div><div class="wallg answers still ${l.length===2||l.length===4?"two":""}">${l.map(c=>`<button class="piece" data-a="wcard" data-v="${c}"><span class="fr"><img class="card" src="${G.cards[c]}" alt="A painting"></span><span class="nm wn"></span></button>`).join("")}</div><div class="grow"></div><button class="btn" data-a="wdone" id="wd">Lock it in</button>`,"wide");this.sync()},
+  sync(){const me=turnOf().id,m=G.votes[me];document.querySelectorAll("[data-a=wcard]").forEach(b=>{const g=m[b.dataset.v],e=b.querySelector(".wn");e.textContent=g?P(g).name:"Tap to guess";e.classList.toggle("soft",!g)});const d=$("#wd");if(d)d.disabled=G.shuf.some(c=>c!==me&&!m[c])},
+  paint(){hangUp(turnOf().id,{title:cap(G.word),sub:"Paint like somebody else"})},
+  after(){this.results()},
+  results(){const o=G.shuf;if(G.step!=="result")o.forEach(c=>o.forEach(v=>{if(v===c)return;if(G.votes[v][c]===c){G.gain[v]+=1;inc(P(v),"caught")}else{G.gain[c]+=1;inc(P(c),"fooled")}}));settle();
+   resultPage("Whose brush was whose?","Tap a card to watch it being painted.",hung(o.map(c=>{const f=o.filter(v=>v!==c&&G.votes[v][c]!==c);return{id:c,src:G.cards[c],name:esc(P(c).name),stamp:f.length===o.length-1?"Fooled all":"",note:f.length?`Fooled ${names(f)}`:"Everyone knew"}}),o.length===4))},
+  wall:()=>({title:`Whose brush? ${cap(G.word)}`,items:G.shuf.map(c=>({src:G.cards[c],name:P(c).name}))})},
+ daub:{name:"Name that daub",min:3,rounds:true,words:true,timeNote:"One painter each round, so play a few rounds.",blurb:"One painting, lots of made-up titles. Can you pick the real one?",how:"One painter gets a secret word and paints it. Everyone else secretly makes up a title that could fool the others. Then each person picks the title they think is real. Pick the real one: 2 points, and 1 for the painter. Each person who picks your fib: 1 point to you.",
+  thumb:()=>picURL("treasure chest",0,1),pass:()=>{const n=G.players.length;return G.turn===0?"Everyone else, look away.":G.turn<n?"Time to make up a title, in secret.":"Time to pick the real title, in secret."},
+  deal(){const[a,...o]=G.order;G.order=[a,...o,...o];G.word=freshWord();G.titles={};G.pick={};G.dopts=null},
+  art:()=>`<img class="card" style="max-width:min(250px,32dvh)" src="${G.cards[G.order[0]]}" alt="The painting">`,
+  turn(){const me=turnOf().id,n=G.players.length,a=G.order[0];
+   if(G.turn===0)return G.cards[a]?advance():secretWord(G.word,"Paint it so people can work it out, but not too easily.");
+   if(G.turn<n)return G.titles[me]?advance():show(`${gameBar()}<h2 class="mid">What could this be?</h2><div class="stage">${this.art()}<p class="soft">Make up a title to fool the others. ${esc(P(a).name)} knows the real one.</p></div><input type="text" id="tx" maxlength="26" data-enter="dtitle" placeholder="Your made-up title" aria-label="Your made-up title" autocomplete="off"><button class="btn" data-a="dtitle">Hand it in</button>`);
+   if(G.pick[me]!=null)return advance();
+   G.dopts=G.dopts||shuffle([{t:G.word,by:""},...G.order.slice(1,n).map(i=>({t:G.titles[i],by:i}))]);keep();
+   show(`${gameBar()}<h2 class="mid">Which is the real title?</h2><div class="stage">${this.art()}</div><div class="picks">${G.dopts.map((o,i)=>o.by===me?"":`<button data-a="dpick" data-v="${i}">${esc(cap(o.t))}</button>`).join("")}</div>`)},
+  paint(){hangUp(G.order[0],{title:"Name that daub",sub:"Paint your secret word"})},
+  after(){this.results()},
+  results(){const a=G.order[0],vs=G.order.slice(1,G.players.length),real=G.dopts.findIndex(o=>!o.by),got=vs.filter(v=>G.pick[v]===real);
+   if(G.step!=="result")vs.forEach(v=>{const o=G.dopts[G.pick[v]];if(!o.by){G.gain[v]+=2;G.gain[a]+=1;inc(P(v),"sniffed")}else{G.gain[o.by]+=1;inc(P(o.by),"fooled")}});settle();
+   resultPage(`It was ${esc(G.word)}`,got.length?`${names(got)} picked the real title.`:"Nobody picked the real title!",`<div class="wallg one answers"><button class="piece" data-a="zoom" data-v="${a}"><span class="fr"><img class="card" src="${G.cards[a]}" alt=""></span><span class="nm">Painted by ${esc(P(a).name)}</span></button></div><div class="list">${G.dopts.map((o,i)=>{const by=vs.filter(v=>G.pick[v]===i);return`<div class="row ${o.by?"":"first"}" style="--i:${i}">${face(P(o.by||a))}<span class="nm">${esc(cap(o.t))}<small>${o.by?`${esc(P(o.by).name)}'s fib`:"The real title"}. ${by.length?`Picked by ${names(by)}`:"Nobody picked it"}</small></span></div>`}).join("")}</div>`)},
+  wall:()=>({title:`Name that daub: ${G.word}`,items:[{src:G.cards[G.order[0]],name:`${cap(G.word)}, by ${P(G.order[0]).name}`}]})},
+ mash:{name:"Mash-up",min:3,rounds:true,wrap:true,awards:["Funniest"],stats:["funny"],blurb:"A penguin at the dentist? Everyone paints a different silly mix-up.",how:"Each painter gets their own silly mix-up, like a penguin at the dentist. Paint it, then everyone votes for the funniest. Every vote is worth 1 point.",
+  thumb:()=>sheet(x=>{drawPic(x,"penguin");x.save();x.translate(250,-10);x.scale(.38,.38);drawPic(x,"burger");x.restore()}),pass:()=>"Everyone gets a different mash-up.",
+  deal(){G.mash={};G.aw=0;const t=shuffle(MTHING),sc=shuffle(MSCENE.filter(x=>!G.used.includes(x)).length>=G.order.length?MSCENE.filter(x=>!G.used.includes(x)):MSCENE);G.order.forEach((i,k)=>{G.mash[i]=t[k]+" "+sc[k];G.used.push(sc[k])})},
+  turn(){if(painted())return advance();say("Paint this",G.mash[turnOf().id],"As silly as you like. Everyone votes for the funniest.")},
+  paint(){const id=turnOf().id;hangUp(id,{title:cap(G.mash[id]),sub:"Make them laugh"})},
+  after(){FAV.page("Which is the funniest?","Tap a voter, then their favourite. Not your own!",c=>esc(cap(G.mash[c])))},...FAVM,
+  results(){settle();FAV.results("The funniest","Tap a card to watch it being painted.",c=>esc(cap(G.mash[c])),true)},
+  wall:()=>({title:"Mash-up",items:G.order.map(c=>({src:G.cards[c],name:`${cap(G.mash[c])}, by ${P(c).name}`}))})},
+ ink:{name:"Invisible ink",min:3,rounds:true,awards:["Best"],stats:["votes"],blurb:"Your paint fades as soon as you lay it down. Can you paint from memory?",how:"Everyone paints the same thing, but the paint fades a moment after it goes down, so you have to remember where everything is. Nobody sees a finished painting until the reveal, not even its painter. Then everyone votes for the best. Every vote is worth 1 point.",
+  thumb:()=>picURL("fox",{print:1},1),pass:()=>"Everyone paints the same thing.",
+  deal(){G.word=picWord();G.aw=0},
+  turn(){if(painted())return advance();say("Paint this in invisible ink",G.word,"Your paint fades a moment after you lay it down, so remember where everything is. You won't see it again until the end.")},
+  paint(){hangUp(turnOf().id,{title:cap(G.word),sub:"Your paint fades, so remember it",fade:true})},
+  after(){FAV.page("The big reveal","Nobody has seen these until now. Tap a voter, then the best one. Not your own!",c=>esc(P(c).name))},...FAVM,
+  results(){settle();FAV.results(`Invisible ${esc(G.word)}`,"Tap a card to watch it being painted.",c=>esc(P(c).name))},
+  wall:()=>({title:`Invisible ink: ${G.word}`,items:G.order.map(c=>({src:G.cards[c],name:P(c).name}))})},
+ portrait:{name:"Portrait time",min:3,rounds:true,awards:["Spitting image","Nothing like them"],stats:["votes","funny"],blurb:"Paint the player next to you. Flattering or not is up to you.",how:"Each painter paints a portrait of the next player round the table. Then everyone votes twice: once for the spitting image, and once for the one that looks nothing like them. Every vote is worth 1 point.",
+  thumb:()=>sheet(x=>{x.fillStyle="#F2C8A0";x.beginPath();x.ellipse(400,500,235,285,0,0,7);x.fill();x.fillStyle="#7A4A2A";x.beginPath();x.ellipse(400,285,250,150,0,3.14,6.29);x.fill();x.fillStyle=K.ink;[310,490].forEach(i=>{x.beginPath();x.arc(i,470,24,0,7);x.fill()});x.strokeStyle=K.ink;x.lineWidth=18;x.lineCap="round";x.beginPath();x.arc(400,570,95,.5,2.64);x.stroke()}),
+  sub(id){const l=G.players,i=l.findIndex(p=>p.id===id);return l[(i+1)%l.length]},pass(){return`You're painting ${esc(this.sub(turnOf().id).name)}.`},
+  deal(){G.aw=0},
+  turn(){if(painted())return advance();const s=esc(this.sub(turnOf().id).name);say(`Paint ${s}`,"",`A portrait of the real ${s}, not their character. Flattering or not, that's up to you.`)},
+  paint(){const id=turnOf().id;hangUp(id,{title:`Portrait of ${esc(this.sub(id).name)}`,sub:"The real one, not their character"})},
+  after(){FAV.page("Vote for your favourites","Tap a voter, then the portrait they choose. Not your own!",c=>esc(this.sub(c).name))},...FAVM,
+  results(){settle();FAV.results("The portrait gallery","Tap a card to watch it being painted.",c=>esc(this.sub(c).name),true)},
+  wall(){return{title:"Portrait time",items:G.order.map(c=>({src:G.cards[c],name:`${this.sub(c).name}, by ${P(c).name}`}))}}},
+ shrink:{name:"Shrinking clock",min:3,rounds:true,notime:true,awards:["Best"],stats:["votes"],blurb:"Paint it in 20 seconds. Then 10. Then 5.",how:"Everyone paints the same thing three times: first in 20 seconds, then 10, then 5. Only the five-second paintings go up for the vote. Every vote is worth 1 point. With Extreme on, the times are your Extreme painting time, then half, then a quarter.",
+  thumb:()=>sheet(x=>{[[.62,10,40],[.4,470,60],[.25,560,640]].forEach(([z,a,b])=>{x.save();x.translate(a,b);x.scale(z,z);drawPic(x,"rocket");x.restore()})}),pass:()=>"Everyone paints the same thing.",
+  secs:p=>[1,.5,.25].map(f=>secsOf(p,20*f,f)),
+  deal(){G.word=picWord();G.trip={};G.now=null;G.aw=0},
+  turn(){const p=turnOf(),k=(G.trip[p.id]||[]).length,t=this.secs(p);if(k>=3)return advance();G.now={t:G.turn,n:k};keep();
+   if(!k)return say("Paint this three times",G.word,`First in ${secsText(t[0])}, then ${t[1]}, then ${t[2]}. The clock starts when you touch the card.`,`Start: ${secsText(t[0])}`);
+   show(`${gameBar()}<div class="stage"><h2>${k===1?"Again":"One more time"}, in ${secsText(t[k])}!</h2><img class="card" style="max-width:min(210px,28dvh)" src="${G.trip[p.id][k-1]}" alt="Your last one"><div class="role">${esc(cap(G.word))}</div></div><button class="btn" data-a="gpaint">Go: ${secsText(t[k])}</button>`)},
+  paint(){const p=turnOf(),id=p.id,k=(G.trip[id]||[]).length,t=this.secs(p)[k];paint({title:cap(G.word),sub:`You have ${secsText(t)}`,fixed:t,save(u,st){(G.trip[id]=G.trip[id]||[]).push(u);if(G.trip[id].length<3){keep();return GAMES.shrink.turn()}G.cards[id]=u;G.strokes[id]=st;wipe(p.col,advance)}})},
+  after(){FAV.page("Best in the shortest time?","These are the last, fastest ones. Tap a voter, then the best. Not your own!",c=>esc(P(c).name))},...FAVM,
+  results(){settle();const f=FAV.count(0),mx=Math.max(...G.order.map(f));resultPage(`Shrinking ${esc(G.word)}`,"Slowest on the left, fastest on the right.",`<div class="trips">${G.order.map((c,i)=>`<div class="tripr" style="--i:${i}"><b>${esc(P(c).name)}${mx&&f(c)===mx?` <i>Best</i>`:""}<small>${f(c)} vote${f(c)===1?"":"s"}</small></b><div>${G.trip[c].map((u,k)=>`<button data-a="zoom" data-v="${c}" ${k<2?"disabled":""}><img class="card" src="${u}" alt=""><span>${this.secs(P(c))[k]} sec</span></button>`).join("")}</div></div>`).join("")}</div>`)},
+  wall:()=>({title:`Shrinking clock: ${G.word}`,items:G.order.map(c=>({src:G.cards[c],name:P(c).name}))})},
+ three:{name:"Three in thirty",min:2,rounds:true,words:true,open:true,notime:true,blurb:"Three words, one card, 30 seconds. How many can they guess?",how:"The painter peeks at three words, then has 30 seconds to squeeze all three onto one card while everyone shouts guesses. Afterwards, say who guessed each one. Each word guessed: 1 point for the guesser and 1 for the painter.",
+  thumb:()=>sheet(x=>{x.save();x.translate(266,0);x.scale(.333,.333);drawPic(x,"apple");x.translate(0,960);drawPic(x,"car");x.translate(0,960);drawPic(x,"star");x.restore();GAMES.truths.over(x)}),
+  deal(){G.w3={};G.got3={};G.order.forEach(i=>G.w3[i]=[freshWord(),freshWord(),freshWord()])},
+  turn(){const p=turnOf(),id=p.id,w=G.w3[id];if(!G.cards[id])return secretWord(w.join(", "),`Paint all three in ${secsText(secsOf(p,30,3))}, one in each strip, while everyone shouts guesses.`,"The clock starts when you touch the card.");
+   G.got3[id]=G.got3[id]||[null,null,null];keep();
+   show(`${gameBar()}<h2 class="mid">Who got them?</h2><div class="stage"><img class="card" style="max-width:min(170px,22dvh)" src="${G.cards[id]}" alt="The painting"></div>${[0,1,2].map(k=>`<div class="g3"><b>${k+1}. ${esc(cap(w[k]))}</b><div class="voters">${G.players.filter(q=>q.id!==id).map(q=>`<button data-a="g3" data-k="${k}" data-v="${q.id}">${face(q)}<small>${esc(q.name)}</small></button>`).join("")}<button data-a="g3" data-k="${k}" data-v=""><span class="nob">\u2715</span><small>Nobody</small></button></div></div>`).join("")}<button class="btn" data-a="g3done" id="g3d">Next</button>`);this.mark()},
+  mark(){const a=G.got3[turnOf().id];document.querySelectorAll("[data-a=g3]").forEach(b=>{const on=a[+b.dataset.k]===b.dataset.v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});$("#g3d").disabled=a.some(v=>v==null)},
+  paint(){const p=turnOf(),id=p.id;paint({title:"Three in thirty",sub:"One in each strip. Shout your guesses!",over:GAMES.truths.over,fixed:secsOf(p,30,3),save(u,st){G.cards[id]=u;G.strokes[id]=st;keep();GAMES.three.turn()}})},
+  after(){this.results()},
+  results(){if(G.step!=="result")G.order.forEach(c=>G.got3[c].forEach(w=>{if(w){G.gain[w]+=1;G.gain[c]+=1;inc(P(w),"guessed")}}));settle();
+   resultPage("Three in thirty","Tap a card to watch it being painted.",hung(G.order.map(c=>{const n=G.got3[c].filter(Boolean).length;return{id:c,src:G.cards[c],name:esc(P(c).name),stamp:n===3?"All three":n?"":"Unsolved",ok:n===3,note:G.w3[c].map((w,k)=>`${esc(cap(w))}${G.got3[c][k]?"":" (missed)"}`).join(", ")}}),G.order.length===2||G.order.length===4))},
+  wall:()=>({title:"Three in thirty",items:G.order.map(c=>({src:G.cards[c],name:`${P(c).name}: ${G.w3[c].join(", ")}`}))})},
+ relay:{name:"Relay",min:3,rounds:true,words:true,notime:true,blurb:"One picture, a few seconds each. The last player has to guess what it is.",how:"Everyone but the last player sees the secret word. Take turns adding to one shared picture, five seconds at a time, twice round. Then the last player, who never saw the word, gets one guess. Right: 2 points for the guesser and 1 for each painter. The guesser changes every round.",
+  thumb:()=>picURL("canoe",0,1),guesser:()=>P(G.order[G.order.length-1]),
+  pass(){const g=this.guesser();return G.turn===G.order.length-1?"Everyone else, keep the word to yourselves.":`Don't let ${esc(g.name)} see the word.`},
+  deal(){const o=G.order,ps=o.slice(0,-1);G.order=[...ps,...ps,o[o.length-1]];G.word=freshWord();G.relay=null;G.ok=null;G.rdone=0},
+  turn(){const p=turnOf(),last=G.turn===G.order.length-1;if(!last)return G.rdone>G.turn?advance():secretWord(G.word,`${G.relay?"Add to the picture":"Start the picture"} for ${secsText(secsOf(p,5))}, then pass it on.`,`${esc(this.guesser().name)} guesses at the end, so don't let them see this.`);
+   if(G.ok!=null)return advance();
+   show(`${gameBar()}<h2 class="mid">${esc(p.name)}, what is it?</h2><div class="stage"><img class="card" style="max-width:min(300px,40dvh)" src="${G.relay}" alt="The picture"><p>One guess, out loud. Everyone else: were they right?</p></div><div class="tend"><button class="btn alt" data-a="rgot" data-v="0">Not quite</button><button class="btn" data-a="rgot" data-v="1">Got it!</button></div>`)},
+  async paint(){const t=G.turn,p=turnOf(),prev=G.relay?await picture(G.relay):null;if(!G||G.mode!=="relay"||G.turn!==t)return;
+   paint({title:"Relay",sub:"Add to the picture",fixed:secsOf(p,5),base(x){if(prev)x.drawImage(prev,0,0,W,H)},save(u){G.relay=u;G.rdone=t+1;wipe(p.col,advance)}})},
+  after(){this.results()},
+  results(){const g=this.guesser(),ps=G.players.filter(p=>p.id!==g.id);if(G.step!=="result"&&G.ok){G.gain[g.id]+=2;inc(g,"guessed");ps.forEach(p=>G.gain[p.id]+=1)}settle();
+   resultPage(G.ok?`${esc(g.name)} got it!`:`It was ${esc(G.word)}`,G.ok?`It was <b>${esc(G.word)}</b>. Two points for ${esc(g.name)} and one for each painter.`:`${esc(g.name)} couldn't work it out, so no points this round.`,`<div class="wallg one answers"><div class="piece"><span class="fr"><img class="card" src="${G.relay}" alt=""><span class="stamp ${G.ok?"ok":""}">${G.ok?"Solved":"Unsolved"}</span></span><span class="nm">${esc(cap(G.word))}</span><small>Painted by ${names(ps.map(p=>p.id))}</small></div></div>`)},
+  wall:()=>({title:"Relay",items:[{src:G.relay,name:cap(G.word)}]})}
+};
+const A2={
+ wcard(v){const me=turnOf().id,m=G.votes[me];dlg.innerHTML=`<h2>Who painted this?</h2><div id="zm"><img src="${G.cards[v]}" alt=""></div><div class="picks">${G.players.filter(p=>p.id!==me).map(p=>`<button data-a="wname" data-v="${p.id}" data-k="${v}" class="${m[v]===p.id?"on":""}">${esc(p.name)}</button>`).join("")}</div>`;openSheet()},
+ wname(v,k){const m=G.votes[turnOf().id];Object.keys(m).forEach(c=>{if(m[c]===v)delete m[c]});m[k]=v;keep();Sfx.pop();A.close();GAMES.whose.sync()},
+ wdone(){const p=turnOf(),m=G.votes[p.id];if(G.shuf.some(c=>c!==p.id&&!m[c]))return;wipe(p.col,advance)},
+ dtitle(){const p=turnOf(),i=$("#tx"),t=i.value.trim(),nm=s=>s.toLowerCase().replace(/^(a|an|the) /,"").replace(/[^a-z0-9]/g,"");if(!t){toast("Type a title first");return i.focus()}
+  if([G.word,...Object.values(G.titles)].some(o=>nm(o)===nm(t))){toast("Too close to another title. Try something else");return i.focus()}G.titles[p.id]=t;i.blur();wipe(p.col,advance)},
+ dpick(v){const p=turnOf();if(G.pick[p.id]!=null)return;G.pick[p.id]=+v;Sfx.pop();wipe(p.col,advance)},
+ g3(v,k){G.got3[turnOf().id][+k]=v;keep();Sfx.pop();GAMES.three.mark()},g3done(){if(G.got3[turnOf().id].some(v=>v==null))return;wipe(turnOf().col,advance)},
+ rgot(v){if(G.ok!=null)return;G.ok=!!+v;G.ok?Sfx.win():Sfx.sad();wipe(turnOf().col,advance)}
+};
+Object.assign(GAMES,GAMES2);
 const TITLES={fake:"Spot the fake",imp:"Find the impostor",chain:"Pass it on"},titleOf=m=>GAMES[m]?GAMES[m].name:TITLES[m];
 /* ---------- ranks and rewards ---------- */
 Object.assign(BODY,{Crayon:c=>`<path d="M46 14H74L88 44H32Z" fill="${c}"/><path d="M30 44H90V136H30Z" fill="${c}"/><path d="M30 54H90V60H30ZM30 122H90V128H30Z" fill="#1B2130"/>`,"Spray can":c=>`<path d="M50 14H70V32H50Z" fill="#fff"/><path d="M42 32H78L94 50H26Z" fill="#C9D0D6"/><path d="M26 50H94V136H26Z" fill="${c}"/>`});
@@ -1360,7 +1503,7 @@ const HELP=`<h2>How to play</h2><h3>Spot the fake</h3><p>Everyone gets a card wi
 <h3>Find the impostor</h3><p>Everyone but the impostor sees a secret word. Take turns painting it, seeing the cards before yours. Then vote.</p><p>Vote for an impostor: 2 points. Impostor not exposed: 3 points. An exposed impostor can still earn 2 by guessing the word.</p><h3>Pass it on</h3><p>One player paints a word. The next guesses what it is, the next paints that guess, and so on. Then watch the whole chain back. Nobody loses.</p><button class="btn" data-a="close">Got it</button>`;
 
 /* ---------- actions ---------- */
-const A={
+const A={...A2,
  home(){draft=null;const g=store.get("game",null);if(g&&g.finished)store.del("game");home()},help(){const one=$(".people")&&HELPS()[titleOf(setupMode)];dlg.innerHTML=one?`<h2>${titleOf(setupMode)}</h2>${one}<button class="btn" data-a="close">Got it</button>`:`<h2>How to play</h2><p>One phone, passed around. Pick a game to see its rules.</p>${Object.entries(HELPS()).map(([k,v])=>`<details name="how"><summary>${k}</summary>${v}</details>`).join("")}`;openSheet()},close(){if(calm||!dlg.open)return dlg.close();dlg.classList.add("bye");setTimeout(()=>{if(dlg.classList.contains("bye")){dlg.classList.remove("bye");dlg.close()}},170)},
  board,setup(v){touched="";setupMode=v;if(v==="clock"&&!opts.time)opts.time=60;opts.on=playing().map(p=>p.id);people.length?setup():A.new()},
  toggle(v){const i=opts.on.indexOf(v);if(i>=0)opts.on.splice(i,1);else if(opts.on.length<6)opts.on.push(v);else return;save();const y=scrollY;setup();scrollTo(0,y)},
@@ -1386,8 +1529,8 @@ const A={
  gpaint(){GAMES[G.mode].paint()},gwho(v){if(voteLock)return;G.voter=v;keep();GAMES[G.mode].sync()},
  gfib(v){const p=turnOf();G.fib[p.id]=+v;wipe(p.col,advance)},
  gzone(v,k){if(voteLock||k===G.voter)return;const g=GAMES.truths,was=g.full(G.voter);G.votes[G.voter][k]=+v;g.sync();if(!was&&g.full(G.voter)){const n=nextVoter(g.full);if(n)later(()=>{if($(".zones")&&G.step==="after"){G.voter=n.id;keep();g.sync()}})}keep()},
- gaward(v){G.aw=+v;keep();GAMES.squiggle.sync()},
- gvote(v){if(voteLock||v===G.voter)return;const g=GAMES.squiggle,a=G.votes[G.voter],was=a[G.aw];a[G.aw]=v;Sfx.pop();g.sync();if(was==null){let n=nextVoter(g.has),aw=G.aw;if(!n&&aw===0&&(n=G.players.find(p=>G.votes[p.id][1]==null)))aw=1;if(n)later(()=>{if(!$(".aw"))return;if(aw!==G.aw)toast("Now vote for the cleverest");G.aw=aw;G.voter=n.id;keep();g.sync()})}keep()},
+ gaward(v){G.aw=+v;keep();GAMES[G.mode].sync()},
+ gvote(v){if(voteLock||v===G.voter)return;const g=GAMES[G.mode],two=!g.awards||g.awards.length>1,a=G.votes[G.voter],was=a[G.aw];a[G.aw]=v;Sfx.pop();g.sync();if(was==null){let n=nextVoter(g.has),aw=G.aw;if(!n&&two&&aw===0&&(n=G.players.find(p=>G.votes[p.id][1]==null)))aw=1;if(n)later(()=>{if(!$(".hang")||G.step!=="after")return;if(aw!==G.aw)toast(g.awards?`Now vote for: ${g.awards[1].toLowerCase()}`:"Now vote for the cleverest");G.aw=aw;G.voter=n.id;keep();g.sync()})}keep()},
  gtally(){if(G.step!=="after")return;GAMES[G.mode].tally();wipe("#8CCBF2",()=>GAMES[G.mode].results())},
  gtitle(){const p=turnOf();G.titles[p.id]=$("#tx").value.trim()||"Untitled";document.activeElement.blur();wipe(p.col,advance)},
  gname(){G.nm[G.m]=monsterName();$("#mn").textContent="Meet "+G.nm[G.m];if(G.m===G.nm.length-1)buildWall().catch(()=>{})},gmon(){G.m++;wipe("#8FD16A",()=>GAMES.monster.after())},
