@@ -511,10 +511,10 @@ const VIEWS={
  edit(v){v.fit=[2.7,3.15,1.38];v.drag=true;v.spin=0;const c=person(v.people[0]);tallOf(c);c.room=.5;v.add(c);v.disc=M(lathe([[0,-.14],[.98,-.14],[1.02,-.07],[.98,0],[0,0]],60,.04),mat("#1F8072"));v.s.add(v.disc);c.g.scale.setScalar(v.first||RM?1:.9);
   v.tick=t=>{if(!RM)c.g.scale.setScalar(lerp(.88,1,back(t/.38)));if(v.grab==null&&!RM)v.spin*=.985;c.face=v.spin+(RM?0:Math.sin(t*.8)*.35);v.disc.rotation.y=v.spin}},
  podium(v){const n=v.people.length;v.fit=[Math.max(3.4,n*1.45+.5),4.75,2.18];const at=n===1?[0]:n===2?[-.72,.72]:[0,-1.42,1.42],hs=[1.25,.78,.42],cs=["#FFC928","#D5DCE1","#E08A4B"];
-  const con=confetti(v.s,130,true);v.people.forEach((p,i)=>{const r=v.ranks[i],h=hs[r],bl=M(box(1.34,h,1.2,.07),mat(cs[r],{r:.5}),at[i],h/2,0);v.s.add(bl);const c=person(p);c.g.position.x=at[i];c.mood=r===0?"cheer":"proud";c.win=r===0;tallOf(c);c.room=.85;c.h=h;c.bl=bl;c.dl=.25+(2-r)*.38;v.add(c)});
+  const con=confetti(v.s,130,true);v.people.forEach((p,i)=>{const r=v.ranks[i],h=hs[r],bl=M(box(1.34,h,1.2,.07),mat(cs[r],{r:.5}),at[i],h/2,0);v.s.add(bl);const c=person(p);c.g.position.x=at[i];c.mood=r===0?"cheer":"proud";c.win=r===0;c.rk=r;tallOf(c);c.room=.85;c.h=h;c.bl=bl;c.dl=.25+(2-r)*.38;v.add(c)});
   // move in on a lone winner for the first few seconds of the dance, then back out to everyone
   const lone=v.chars.filter(c=>c.win).length===1,full=v.fit,zoom=t=>{if(RM||!lone||!v.asp||t>12)return;const k=ez((t-1.7)/1)-ez((t-8.5)/1.3),x=v.chars.find(c=>c.win).g.position.x;v.fit=[lerp(full[0],2.7,k),lerp(full[1],3.65,k),lerp(full[2],2.85,k)];frame(...v.fit,v.asp,.1,x*k)};
-  v.tick=t=>{v.chars.forEach(c=>{const u=RM?1:out((t-c.dl)/.5);c.bl.scale.y=Math.max(.001,u);c.bl.position.y=c.h*u/2;const d=RM?1:clamp((t-c.dl-.3)/.45);c.baseY=c.h*u+(1-d*d)*3.6;c.g.visible=d>0;if(d>=1&&!c.in){c.in=1;c.hop=t-.54}if(c.win&&c.dn==null&&t>(RM?.5:2))startDance(c,t)});zoom(t);if(t>1.3&&!v.f&&!RM){v.f=1;Sfx.win();con.fire(t)}con.tick(t)}}
+  v.tick=t=>{v.chars.forEach(c=>{const u=RM?1:out((t-c.dl)/.5);c.bl.scale.y=Math.max(.001,u);c.bl.position.y=c.h*u/2;const d=RM?1:clamp((t-c.dl-.3)/.45);c.baseY=c.h*u+(1-d*d)*3.6;c.g.visible=d>0;if(d>=1&&!c.in){c.in=1;c.hop=t-.54}if(c.in&&c.dn==null&&t>(RM?.5:2)+(c.win?0:.3+.3*c.rk))startDance(c,t)});zoom(t);if(t>1.3&&!v.f&&!RM){v.f=1;Sfx.win();con.fire(t)}con.tick(t)}}
 };
 function free(s){s.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Object.values(mats).includes(o.material)&&!Object.values(finMats).includes(o.material)){if(o.material.map)o.material.map.dispose();o.material.dispose()}});if(sun&&sun.shadow.map&&s===scene){sun.shadow.map.dispose();sun.shadow.map=null}}
 function draw(){if(view&&scene){pose_all(0);R.render(scene,cam)}}
@@ -540,7 +540,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="4.6";
+const VERSION="4.7";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -1568,6 +1568,7 @@ const HELP=`<h2>How to play</h2><h3>Spot the fake</h3><p>Everyone gets a card wi
 <h3>Find the impostor</h3><p>Everyone but the impostor sees a secret word. Take turns painting it, seeing the cards before yours. Then vote.</p><p>Vote for an impostor: 2 points. Impostor not exposed: 3 points. An exposed impostor can still earn 2 by guessing the word.</p><h3>Pass it on</h3><p>One player paints a word. The next guesses what it is, the next paints that guess, and so on. Then watch the whole chain back. Nobody loses.</p><button class="btn" data-a="close">Got it</button>`;
 
 /* ---------- actions ---------- */
+let doneAt=0;
 const A={...A2,
  home(){draft=null;const g=store.get("game",null);if(g&&g.finished)store.del("game");home()},help(){const one=$(".people")&&HELPS()[titleOf(setupMode)];dlg.innerHTML=one?`<h2>${titleOf(setupMode)}</h2>${one}<button class="btn" data-a="close">Got it</button>`:`<h2>How to play</h2><p>One phone, passed around. Pick a game to see its rules.</p>${Object.entries(HELPS()).map(([k,v])=>`<details name="how"><summary>${k}</summary>${v}</details>`).join("")}`;openSheet()},close(){if(calm||!dlg.open)return dlg.close();dlg.classList.add("bye");setTimeout(()=>{if(dlg.classList.contains("bye")){dlg.classList.remove("bye");dlg.close()}},170)},
  board,setup(v){touched="";setupMode=v;if(v==="clock"&&!opts.time)opts.time=60;opts.on=playing().map(p=>p.id);people.length?setup():A.new()},
@@ -1631,7 +1632,8 @@ const A={...A2,
  ceyes(){crop.eyes()},cturn(){crop.turn()},cflip(){crop.flip()},creset(){crop.reset()},
  usephoto(){const u=crop.take();dlg.close();loadFace(u).then(()=>{if(draft){draft.photo=u;editor()}})},
  col(v,k,el){studio.col=K[v];mark(el)},size(v,k,el){studio.size=+v;mark(el,"[data-a=size]")},
- undo(){if(studio)studio.undo()},done(){if(studio)studio.finish()}
+ undo(){if(studio)studio.undo()},done(){if(!studio||studio.over)return;if(window.NOGUARD)return studio.finish();doneAt=performance.now();dlg.innerHTML=`<h2>Finished painting?</h2><p>You can't change it after this.</p><button class="btn alt" data-a="done2">Yes, I'm finished</button><button class="btn" data-a="close">Keep painting</button>`;openSheet()},
+ done2(){if(!studio||performance.now()-doneAt<450)return;const S=studio;dlg.close();S.finish()}
 };
 document.addEventListener("visibilitychange",()=>{if(studio)document.hidden?studio.stash():studio.tick&&studio.tick()});addEventListener("pagehide",()=>studio&&studio.stash());
 function mark(el,q="button"){el.parentNode.querySelectorAll(q).forEach(b=>b.classList.toggle("on",b===el))}
