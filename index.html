@@ -227,6 +227,11 @@ dialog .picks button{color:#fff}dialog .picks .on{background:var(--sun);color:va
 /* big groups: the wall scrolls, and the voters stay pinned above it */
 #app.big .voters{position:sticky;top:var(--st);z-index:4;background:var(--wall);margin:0 -16px;padding:6px 16px 8px}#app.big .voters.stuck{box-shadow:0 6px 10px -6px rgba(0,0,0,.35)}#app.big .voters.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--st);background:var(--wall)}
 .hang.many{flex:none;container-type:normal;gap:14px 12px;align-content:start}.hang.many .piece{width:100%}
+/* 4.6: photo line-up tools */
+.ctools{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px;margin:2px 0 4px}.ctools button{min-height:44px;border-radius:12px;background:var(--deep);color:#fff;font-weight:800;font-size:15px}.ctools .on{background:var(--sun);color:var(--ink)}
+.zoom output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.crop{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (max-height:700px){.crop{width:min(280px,29dvh);margin:6px auto}}dialog .tend{margin-top:6px}
 </style>
 </head>
 <body>
@@ -535,7 +540,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="4.5";
+const VERSION="4.6";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -1507,13 +1512,42 @@ async function buildWall(){ // made ahead of time so the share sheet opens strai
 }
 /* ---------- photo faces: cropped and kept on the phone ---------- */
 function crop(img){
- const c=mk(512,640),x=c.getContext("2d"),base=Math.max(256/img.width,320/img.height);let z=1,ox=0,oy=0,last=null;x.scale(2,2);x.imageSmoothingQuality="high";
- const draw=()=>{const k=base*z,w=img.width*k,h=img.height*k,mx=(w-256)/2,my=(h-320)/2;ox=Math.min(mx,Math.max(-mx,ox));oy=Math.min(my,Math.max(-my,oy));x.drawImage(img,128-w/2+ox,160-h/2+oy,w,h)};
- dlg.innerHTML=`<h2>Line up the face</h2><p>Drag to move it. Put an eye in each circle.</p><div class="crop"><svg viewBox="0 0 256 320" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H256V320H0ZM128 2A126 158 0 1 0 128 318A126 158 0 1 0 128 2Z" fill="#FFFDF5" opacity=".78"/><g fill="none" stroke="#FFC928" stroke-width="4"><circle cx="78" cy="142" r="21"/><circle cx="178" cy="142" r="21"/></g></svg></div><label class="zoom">Zoom <input type="range" min="1" max="4" step=".01" value="1"></label><button class="btn" data-a="usephoto">Use this photo</button><button class="btn alt" data-a="close">Cancel</button>`;
- const box=dlg.querySelector(".crop");box.prepend(c);draw();
- box.onpointerdown=e=>{last=[e.clientX,e.clientY];box.setPointerCapture(e.pointerId)};box.onpointermove=e=>{if(!last)return;const s=256/box.clientWidth;ox+=(e.clientX-last[0])*s;oy+=(e.clientY-last[1])*s;last=[e.clientX,e.clientY];draw()};box.onpointerup=box.onpointercancel=()=>last=null;
- dlg.querySelector("[type=range]").oninput=e=>{const q=+e.target.value;ox*=q/z;oy*=q/z;z=q;draw()};
- crop.take=()=>c.toDataURL("image/jpeg",.84);openSheet();
+ // the photo can be moved, zoomed, turned and mirrored; the frame is 256 x 320 with the eye circles at (78,142) and (178,142)
+ const c=mk(512,640),x=c.getContext("2d"),base=Math.max(256/img.width,320/img.height),CX=128,CY=160,EY=142,Q=Math.PI/2,lim=v=>Math.min(8,Math.max(.5,v));
+ let z=1,rot=0,flip=1,ox=0,oy=0,eyes=null;x.imageSmoothingQuality="high";
+ const avg=(()=>{try{const t=mk(1,1),q=t.getContext("2d");q.drawImage(img,0,0,1,1);const d=q.getImageData(0,0,1,1).data;return`rgb(${d[0]},${d[1]},${d[2]})`}catch(e){return"#B9B2A7"}})();
+ const turn=(a,vx,vy)=>[vx*Math.cos(a)-vy*Math.sin(a),vx*Math.sin(a)+vy*Math.cos(a)];
+ const fine=()=>rot-Math.round(rot/Q)*Q;
+ const draw=()=>{const k=base*z;x.setTransform(2,0,0,2,0,0);x.fillStyle=avg;x.fillRect(0,0,256,320);x.translate(CX+ox,CY+oy);x.rotate(rot);x.scale(k*flip,k);x.drawImage(img,-img.width/2,-img.height/2);
+  const zs=$("#cz"),rs=$("#cr");if(zs&&document.activeElement!==zs)zs.value=Math.log2(z);if(rs&&document.activeElement!==rs)rs.value=fine()*180/Math.PI;const o=$("#crv");if(o)o.textContent=`${Math.round(fine()*180/Math.PI)}\u00b0`};
+ dlg.innerHTML=`<h2>Line up the face</h2><p id="ch"></p><div class="crop"><svg viewBox="0 0 256 320" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H256V320H0ZM128 2A126 158 0 1 0 128 318A126 158 0 1 0 128 2Z" fill="#FFFDF5" opacity=".78"/><g fill="none" stroke="#FFC928"><path d="M10 142H246M128 14V306" stroke-width="1" stroke-dasharray="5 5" opacity=".75"/><circle cx="78" cy="142" r="21" stroke-width="4"/><circle cx="178" cy="142" r="21" stroke-width="4"/><path d="M104 226Q128 240 152 226" stroke-width="2.5" stroke-linecap="round" opacity=".8"/></g><g id="cdots" fill="#FF6B52" stroke="#fff" stroke-width="2"></g></svg></div>
+ <div class="ctools"><button data-a="ceyes" id="ce">Tap the eyes</button><button data-a="cturn" aria-label="Turn a quarter">Turn</button><button data-a="cflip">Flip</button><button data-a="creset">Reset</button></div>
+ <label class="zoom">Zoom <input type="range" id="cz" min="-1" max="3" step=".01" value="0" aria-label="Zoom"></label><label class="zoom">Tilt <input type="range" id="cr" min="-45" max="45" step=".5" value="0" aria-label="Tilt"><output id="crv">0\u00b0</output></label>
+ <div class="tend"><button class="btn alt" data-a="close">Cancel</button><button class="btn" data-a="usephoto">Use this photo</button></div>`;
+ const box=dlg.querySelector(".crop"),hint=t=>$("#ch").textContent=t||"Drag, pinch and twist to line it up: an eye in each circle and the mouth on the curve.";box.prepend(c);hint();draw();
+ const at=e=>{const r=box.getBoundingClientRect(),s=256/r.width;return[(e.clientX-r.left)*s,(e.clientY-r.top)*s]};
+ // where a point in the frame sits on the photo, measured from the photo's middle
+ const onPhoto=p=>{const k=base*z,[a,b]=turn(-rot,p[0]-CX-ox,p[1]-CY-oy);return[a/k*flip,b/k]};
+ const pts=new Map();let moved=0;
+ box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);pts.set(e.pointerId,at(e));if(pts.size===1)moved=0;e.preventDefault()};
+ box.onpointermove=e=>{if(!pts.has(e.pointerId))return;const was=new Map(pts),p=at(e);pts.set(e.pointerId,p);
+  if(pts.size===1){const o=was.get(e.pointerId);moved+=Math.abs(p[0]-o[0])+Math.abs(p[1]-o[1]);if(eyes)return;ox+=p[0]-o[0];oy+=p[1]-o[1]}
+  else if(pts.size===2){moved=99;if(eyes)return;const[a0,b0]=[...was.values()],[a1,b1]=[...pts.values()],d0=Math.hypot(b0[0]-a0[0],b0[1]-a0[1]),d1=Math.hypot(b1[0]-a1[0],b1[1]-a1[1]);if(d0<8||d1<8)return;
+   const z1=lim(z*d1/d0),s=z1/z,a=Math.atan2(b1[1]-a1[1],b1[0]-a1[0])-Math.atan2(b0[1]-a0[1],b0[0]-a0[0]),c0=[(a0[0]+b0[0])/2-CX,(a0[1]+b0[1])/2-CY],c1=[(a1[0]+b1[0])/2-CX,(a1[1]+b1[1])/2-CY],v=turn(a,(ox-c0[0])*s,(oy-c0[1])*s);
+   z=z1;rot+=a;ox=c1[0]+v[0];oy=c1[1]+v[1]}
+  draw()};
+ box.onpointerup=box.onpointercancel=e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(!eyes||!p||moved>10||e.type==="pointercancel")return;
+  eyes.push(p);$("#cdots").innerHTML=eyes.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="6"/>`).join("");if(eyes.length<2)return hint("Now tap the other eye.");
+  // put the two tapped eyes exactly in the circles
+  const[l,r]=eyes.sort((m,n)=>m[0]-n[0]),A=onPhoto(l),B=onPhoto(r),v=[(B[0]-A[0])*flip,B[1]-A[1]],len=Math.hypot(v[0],v[1]);eyesOff();if(len<2)return toast("Those were too close together. Try again");
+  z=lim(100/len/base);const k=base*z;rot=-Math.atan2(v[1],v[0]);const m=turn(rot,(A[0]+B[0])/2*flip*k,(A[1]+B[1])/2*k);ox=-m[0];oy=EY-CY-m[1];draw();Sfx.pop()};
+ box.onwheel=e=>{e.preventDefault();const z1=lim(z*Math.exp(-e.deltaY*.0015)),s=z1/z;ox*=s;oy*=s;z=z1;draw()};
+ const eyesOff=()=>{eyes=null;$("#cdots").innerHTML="";$("#ce").classList.remove("on");hint()};
+ $("#cz").oninput=e=>{const z1=lim(2**+e.target.value),s=z1/z;ox*=s;oy*=s;z=z1;draw()};
+ $("#cr").oninput=e=>{const a=+e.target.value*Math.PI/180-fine();[ox,oy]=turn(a,ox,oy);rot+=a;draw()};
+ crop.eyes=()=>{if(eyes)return eyesOff();eyes=[];$("#ce").classList.add("on");hint("Tap one eye on the photo.")};
+ crop.turn=()=>{[ox,oy]=turn(Q,ox,oy);rot+=Q;draw()};crop.flip=()=>{flip=-flip;rot=-rot;ox=-ox;draw()};crop.reset=()=>{z=1;rot=0;flip=1;ox=oy=0;eyesOff();draw()};
+ crop.take=()=>c.toDataURL("image/jpeg",.84);crop.state=()=>({z,rot,flip,ox,oy});openSheet();{const h=$("#ch");h.style.minHeight=h.offsetHeight+"px"} // so the photo never jumps when the hint changes
 }
 async function shareWall(){
  if(!wallBlob)return toast("Still hanging the pictures. Try again.");
@@ -1594,6 +1628,7 @@ const A={...A2,
  rmword(v){own=own.filter(w=>w!==v);store.set("words",own);const y=scrollY;setup();scrollTo(0,y)},
  nophoto(){delete draft.photo;editor()},
  photo(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.hidden=true;document.body.append(i);i.onchange=()=>{const f=i.files[0];i.remove();if(!f)return;const u=URL.createObjectURL(f),m=new Image();m.onload=()=>{crop(m);URL.revokeObjectURL(u)};m.onerror=()=>toast("Couldn't open that picture");m.src=u};i.click()},
+ ceyes(){crop.eyes()},cturn(){crop.turn()},cflip(){crop.flip()},creset(){crop.reset()},
  usephoto(){const u=crop.take();dlg.close();loadFace(u).then(()=>{if(draft){draft.photo=u;editor()}})},
  col(v,k,el){studio.col=K[v];mark(el)},size(v,k,el){studio.size=+v;mark(el,"[data-a=size]")},
  undo(){if(studio)studio.undo()},done(){if(studio)studio.finish()}
