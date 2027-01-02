@@ -510,11 +510,11 @@ const VIEWS={
   v.tick=t=>{v.chars.forEach(c=>{const u=clamp((t-c.i*.18)/.95);if(RM){c.g.position.x=c.tx;return}c.g.position.x=lerp(c.tx-3.4,c.tx,u);const k=(u*3)%1;c.baseY=u<1?Math.abs(Math.sin(u*3*PI))*.42:0;c.face=u<1?.9:0;if(u>=1&&!c.in){c.in=1;c.hop=t-.55;if(c.mood==="idle")c.wave=t+2.6;if(c.i===0&&!v.mood)Sfx.pop();if(c.i===0&&v.mood&&v.mood!=="shifty")v.mood==="sad"?Sfx.sad():Sfx.win();if(v.con&&c.i===0)v.con.fire(t,0,1.6)}});if(v.con)v.con.tick(t)}},
  edit(v){v.fit=[2.7,3.15,1.38];v.drag=true;v.spin=0;const c=person(v.people[0]);tallOf(c);c.room=.5;v.add(c);v.disc=M(lathe([[0,-.14],[.98,-.14],[1.02,-.07],[.98,0],[0,0]],60,.04),mat("#1F8072"));v.s.add(v.disc);c.g.scale.setScalar(v.first||RM?1:.9);
   v.tick=t=>{if(!RM)c.g.scale.setScalar(lerp(.88,1,back(t/.38)));if(v.grab==null&&!RM)v.spin*=.985;c.face=v.spin+(RM?0:Math.sin(t*.8)*.35);v.disc.rotation.y=v.spin}},
- podium(v){const n=v.people.length;v.fit=[Math.max(3.4,n*1.45+.5),4.75,2.18];const at=n===1?[0]:n===2?[-.72,.72]:v.ranks[1]===v.ranks[2]&&v.ranks[0]!==v.ranks[1]?[-1.42,0,1.42]:[0,-1.42,1.42],hs=[1.25,.78,.42],cs=["#FFC928","#D5DCE1","#E08A4B"];
-  const con=confetti(v.s,130,true);v.people.forEach((p,i)=>{const r=v.ranks[i],h=hs[r],bl=M(box(1.34,h,1.2,.07),mat(cs[r],{r:.5}),at[i],h/2,0);v.s.add(bl);const c=person(p);c.g.position.x=at[i];c.mood=r===0?"cheer":"proud";c.win=r===0;c.rk=r;tallOf(c);c.room=.85;c.h=h;c.bl=bl;c.dl=.25+(2-r)*.38;v.add(c)});
+ podium(v){const n=v.people.length,nb=n>5?Math.floor(n/2):0,nf=n-nb,tied=v.ranks.some((r,i)=>v.ranks.indexOf(r)!==i);v.fit=[Math.max(3.4,nf*1.45+.5)+(RM&&tied?1.9:0),nb?7.1:4.75,nb?3.25:2.18];if(n>3){Object.assign(sun.shadow.camera,{left:-7,right:7,top:9});sun.shadow.camera.updateProjectionMatrix()}const at=n>3?v.people.map((p,i)=>i<nf?(i-(nf-1)/2)*1.42:(i-nf-(nb-1)/2)*1.42):n===1?[0]:n===2?[-.72,.72]:v.ranks[1]===v.ranks[2]&&v.ranks[0]!==v.ranks[1]?[-1.42,0,1.42]:[0,-1.42,1.42],hs=[1.25,.78,.42],cs=["#FFC928","#D5DCE1","#E08A4B"];
+  const con=confetti(v.s,130,true);v.people.forEach((p,i)=>{const r=v.ranks[i],bk=i>=nf,h=bk?3.15:hs[r],bl=M(box(1.34,h,1.2,.07),mat(cs[r],{r:.5}),at[i],h/2,bk?-1.5:0);v.s.add(bl);const c=person(p);c.g.position.x=at[i];c.g.position.z=bk?-1.5:0;c.bk=bk;c.mood=r===0?"cheer":"proud";c.win=r===0;c.rk=r;tallOf(c);c.room=.85;c.h=h;c.bl=bl;c.dl=n>3?.25+i*.13:.25+(2-r)*.38;v.add(c)});
   // ---- scuffles: neighbours on the same step bump, shove and squeeze each other, picked at random
-  const row=[...v.chars].sort((a,b)=>a.g.position.x-b.g.position.x),ties=[];row.forEach(c=>{const g=ties[ties.length-1];g&&g[0].rk===c.rk?g.push(c):ties.push([c])});
-  const rnd=Math.random,E=.45,gap=(a,b)=>Math.max(.14,b.g.position.x-a.g.position.x-a.s.w-b.s.w),isEnd=(c,s)=>c===(s>0?row[0]:row[row.length-1]),snd=[],falls=[];
+  const row=[...v.chars].sort((a,b)=>(a.bk?1:0)-(b.bk?1:0)||a.g.position.x-b.g.position.x),front=row.filter(c=>!c.bk),ties=[];row.forEach(c=>{const g=ties[ties.length-1];g&&g[0].rk===c.rk&&g[0].bk===c.bk?g.push(c):ties.push([c])});
+  const rnd=Math.random,E=.45,gap=(a,b)=>Math.max(.14,b.g.position.x-a.g.position.x-a.s.w-b.s.w),isEnd=(c,s)=>c===(s>0?front[0]:front[front.length-1]),snd=[],falls=[];
   const act=(c,t,d,fn)=>{c.act={t0:t,t1:t+d,fn:(u,o,c)=>{o.fix=1;o.al=o.ar=.5;fn(u,o,c)}};return t+d},pulse=(u,a,w=.07)=>Math.exp(-(((u-a)/w)**2)),face=(o,s,k=1)=>{o.ry=s*.55*k;o.bw=-.3*k};
   // from the moment someone is at the edge: windmill, then either recover or drop off the end and hop back up
   const tail=(u,o,c,s,fall)=>{o.x=-s*E;const X=.67+c.s.w+.1,H=c.h;
@@ -539,15 +539,15 @@ const VIEWS={
     out(a,1,fa&&isEnd(a,1));out(b,-1,fb&&isEnd(b,-1));
     return act(m,t,2.7,(u,o)=>{const k=ez((u-.38)/1.05);o.sq=1-.16*ez(u/.3)*(1-ez((u-.38)/.12));o.ry=TAU*2*k;o.al=o.ar=u<.38?.2:lerp(1.5,2.5,ez((u-1.5)/.3));o.sl=o.sr=u>.38&&u<1.5?1.35:1;if(u>1.6){const h=hopAt((u-1.65)/.7);o.y=h[0]*.4;o.sq=h[1]}o.m=u>.4&&u<1.5?"oh":"smile"})}};
   const brawlers=ties.filter(g=>g.length>1);let due=0,wide=0;
-  const scuffle=t=>{if(RM||!brawlers.length)return;snd.sort((a,b)=>a-b);while(snd.length&&snd[0]<=t){snd.shift();Sfx.thud()}
-   if(!due)due=(v.chars.filter(c=>c.win).length===1?10.4:4.4)+rnd()*1.5;
+  const scuffle=t=>{if(!brawlers.length)return;snd.sort((a,b)=>a-b);while(snd.length&&snd[0]<=t){snd.shift();Sfx.thud()}
+   if(!due)due=(!RM&&v.chars.filter(c=>c.win).length===1?10.4:4.4)+rnd()*1.5;
    if(t>=due&&v.chars.every(c=>c.in&&c.dn!=null)){const g=brawlers[Math.floor(rnd()*brawlers.length)],r=rnd();let end;
     const only=window.SCUF; // tests can ask for one move
-    if(g.length===3&&(only?MOVES[only].length>3:r<.42))end=MOVES[only||(r<.21?"squeeze":"clear")](g[0],g[1],g[2],t);
+    if(g.length>2&&(only?MOVES[only].length>3:r<.42)){const j=Math.floor(rnd()*(g.length-2));end=MOVES[only||(r<.21?"squeeze":"clear")](g[j],g[j+1],g[j+2],t)}
     else{const i=Math.floor(rnd()*(g.length-1)),q=rnd();end=MOVES[only||(q<.3?"bump":q<.75?"shove":"hip")](g[i],g[i+1],t)}
-    due=Math.max(end,...g.map(c=>c.act?c.act.t1:0))+1.2+rnd()*3.2}
+    due=Math.max(end,...g.map(c=>c.act?c.act.t1:0))+(1.2+rnd()*3.2)*Math.min(1,3/n)}
    // pull the camera back while somebody is down on the floor
-   const want=falls.some(f=>t>=f[0]&&t<f[1])?1:0;if(v.asp&&Math.abs(want-wide)>.002){wide+=(want-wide)*.09;frame(v.fit[0]+1.9*wide,v.fit[1],v.fit[2],v.asp)}};
+   const want=falls.some(f=>t>=f[0]&&t<f[1])?1:0;if(!RM&&v.asp&&Math.abs(want-wide)>.002){wide+=(want-wide)*.09;frame(v.fit[0]+1.9*wide,v.fit[1],v.fit[2],v.asp)}};
   // move in on a lone winner for the first few seconds of the dance, then back out to everyone
   const lone=v.chars.filter(c=>c.win).length===1,full=v.fit,zoom=t=>{if(RM||!lone||!v.asp||t>12)return;const k=ez((t-1.7)/1)-ez((t-8.5)/1.3),x=v.chars.find(c=>c.win).g.position.x;v.fit=[lerp(full[0],2.7,k),lerp(full[1],3.65,k),lerp(full[2],2.85,k)];frame(...v.fit,v.asp,.1,x*k)};
   v.tick=t=>{v.chars.forEach(c=>{const u=RM?1:out((t-c.dl)/.5);c.bl.scale.y=Math.max(.001,u);c.bl.position.y=c.h*u/2;const d=RM?1:clamp((t-c.dl-.3)/.45);c.baseY=c.h*u+(1-d*d)*3.6;c.g.visible=d>0;if(d>=1&&!c.in){c.in=1;c.hop=t-.54}if(c.in&&c.dn==null&&t>(RM?.5:2)+(c.win?0:.3+.3*c.rk))startDance(c,t)});zoom(t);scuffle(t);if(t>1.3&&!v.f&&!RM){v.f=1;Sfx.win();con.fire(t)}con.tick(t)}}
@@ -576,7 +576,7 @@ return{
   if(sun.shadow.map)sun.shadow.map.dispose();sun=ku;s.traverse(o=>o.geometry&&o.geometry.dispose());scene=ks;now=kt;if(view)size();return u}
 }})();
 
-const VERSION="4.8";
+const VERSION="4.9";
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
@@ -1497,7 +1497,7 @@ function scores(){
  ${end&&G.news?[...new Set(G.news.map(q=>q[0]))].map(n=>{const w=G.news.filter(q=>q[0]===n),r=w.find(q=>q[2]),it=w.filter(q=>q[1]).map(q=>`the <b>${q[1]}</b>`);return`<p class="news">${r?`<b>${esc(n)}</b> is now a <b>${r[2]}</b>! `:""}${it.length?`${r?"Unlocked":`<b>${esc(n)}</b> unlocked`} ${it.length>1?it.slice(0,-1).join(", ")+" and "+it[it.length-1]:it[0]}.`:""} Tap the pencil by your name on the setup screen to use ${it.length>1?"them":"it"}.</p>`}).join(""):""}
  ${end?win.map(p=>{const me=people.find(q=>q.id===p.id),z=me&&PRIZES.find(q=>q.n>me.wins);return z?`<p class="soft small mid">${esc(me.name)}: ${toGo(z.n,me.wins)} for the ${z.name}.</p>`:""}).join(""):""}
  ${end&&awards().length?`<h3>Awards</h3><div class="awards">${awards().map((a,i)=>`<div style="--i:${i}">${face(a.p)}<span><b>${a.t}</b>${esc(a.p.name)} ${a.d}</span></div>`).join("")}</div>`:""}<div class="grow"></div>
- ${end?`<button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="board">Leaderboard</button><button class="link" data-a="home">Home</button>`:`<button class="btn" data-a="next">Next round</button>`}<button class="link" data-a="share">Save paintings</button>`,"",end?{type:"podium",people:s.slice(0,3),ranks:s.slice(0,3).map(p=>Math.min(2,new Set(s.filter(q=>q.score>p.score).map(q=>q.score)).size))}:null);
+ ${end?`<button class="btn" data-a="again">Play again</button><button class="btn alt" data-a="board">Leaderboard</button><button class="link" data-a="home">Home</button>`:`<button class="btn" data-a="next">Next round</button>`}<button class="link" data-a="share">Save paintings</button>`,"",end?{type:"podium",people:s.slice(0,Math.max(3,win.length)),ranks:s.slice(0,Math.max(3,win.length)).map(p=>Math.min(2,new Set(s.filter(q=>q.score>p.score).map(q=>q.score)).size))}:null);
  countUp();buildWall().catch(()=>{});
 }
 /* ---------- pass it on ---------- */
