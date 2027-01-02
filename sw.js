@@ -1,5 +1,5 @@
 /* Fibs: use the network when there is one, the saved copy when there isn't. */
-const CACHE="fibs-4.9",FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-512.png"];
+const CACHE="fibs-5.0",FILES=["./","index.html","manifest.webmanifest","icon-180.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 // Other apps on the same github.io address keep their own caches, so only clear ours.
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith("fibs-")&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
